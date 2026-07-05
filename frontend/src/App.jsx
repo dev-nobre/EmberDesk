@@ -6,6 +6,7 @@ import Login from "./pages/auth/Login";
 import Dashboard from "./pages/dashboard/Dashboard";
 import Tickets from "./pages/tickets/Tickets";
 import Customers from "./pages/customers/Customers";
+import Assets from "./pages/assets/Assets";
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="tickets" element={<Tickets />} />
             <Route path="customers" element={<Customers />} />
+            <Route path="assets" element={<Assets />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>
         </Routes>

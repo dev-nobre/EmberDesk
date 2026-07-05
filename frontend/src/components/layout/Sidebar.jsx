@@ -1,17 +1,30 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import {
+  LayoutDashboard,
+  Ticket,
+  BarChart2,
+  BookOpen,
+  Users,
+  Monitor,
+  Bell,
+  Settings,
+  Zap,
+  LogOut,
+  ChevronLeft,
+} from "lucide-react";
 
 const navItems = [
-  { to: "/dashboard", icon: "⊞", label: "Dashboard" },
-  { to: "/tickets", icon: "🎫", label: "Tickets" },
-  { to: "/reports", icon: "📊", label: "Reports" },
-  { to: "/knowledge-base", icon: "📚", label: "Knowledge Base" },
-  { to: "/customers", icon: "👥", label: "Customers" },
-  { to: "/assets", icon: "🖥", label: "Assets" },
-  { to: "/notifications", icon: "🔔", label: "Notifications" },
+  { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+  { to: "/tickets", icon: Ticket, label: "Tickets" },
+  { to: "/reports", icon: BarChart2, label: "Reports" },
+  { to: "/knowledge-base", icon: BookOpen, label: "Knowledge Base" },
+  { to: "/customers", icon: Users, label: "Customers" },
+  { to: "/assets", icon: Monitor, label: "Assets" },
+  { to: "/notifications", icon: Bell, label: "Notifications" },
 ];
 
-const adminItems = [{ to: "/settings", icon: "⚙", label: "Settings" }];
+const adminItems = [{ to: "/settings", icon: Settings, label: "Settings" }];
 
 export default function Sidebar() {
   const { user, logout } = useAuth();
@@ -21,6 +34,20 @@ export default function Sidebar() {
     logout();
     navigate("/login");
   };
+
+  const linkStyle = (isActive) => ({
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    padding: "9px 12px",
+    borderRadius: "8px",
+    fontSize: "14px",
+    fontWeight: isActive ? "600" : "400",
+    textDecoration: "none",
+    backgroundColor: isActive ? "var(--color-orange-primary)" : "transparent",
+    color: isActive ? "#fff" : "var(--color-text-secondary)",
+    transition: "all 0.15s",
+  });
 
   return (
     <aside
@@ -50,40 +77,13 @@ export default function Sidebar() {
           gap: "2px",
         }}
       >
-        {navItems.map(({ to, icon, label }) => (
+        {navItems.map(({ to, icon: Icon, label }) => (
           <NavLink
             key={to}
             to={to}
-            style={({ isActive }) => ({
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-              padding: "9px 12px",
-              borderRadius: "8px",
-              fontSize: "14px",
-              fontWeight: isActive ? "600" : "400",
-              textDecoration: "none",
-              backgroundColor: isActive
-                ? "var(--color-orange-primary)"
-                : "transparent",
-              color: isActive ? "#fff" : "var(--color-text-secondary)",
-              transition: "all 0.15s",
-            })}
-            onMouseEnter={(e) => {
-              if (!e.currentTarget.classList.contains("active")) {
-                e.currentTarget.style.backgroundColor =
-                  "rgba(255,255,255,0.05)";
-                e.currentTarget.style.color = "var(--color-text-primary)";
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (!e.currentTarget.getAttribute("aria-current")) {
-                e.currentTarget.style.backgroundColor = "transparent";
-                e.currentTarget.style.color = "var(--color-text-secondary)";
-              }
-            }}
+            style={({ isActive }) => linkStyle(isActive)}
           >
-            <span style={{ fontSize: "16px" }}>{icon}</span>
+            <Icon size={17} strokeWidth={1.8} />
             <span>{label}</span>
           </NavLink>
         ))}
@@ -97,27 +97,13 @@ export default function Sidebar() {
         />
 
         {(user?.role === "super_admin" || user?.role === "admin") &&
-          adminItems.map(({ to, icon, label }) => (
+          adminItems.map(({ to, icon: Icon, label }) => (
             <NavLink
               key={to}
               to={to}
-              style={({ isActive }) => ({
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-                padding: "9px 12px",
-                borderRadius: "8px",
-                fontSize: "14px",
-                fontWeight: isActive ? "600" : "400",
-                textDecoration: "none",
-                backgroundColor: isActive
-                  ? "var(--color-orange-primary)"
-                  : "transparent",
-                color: isActive ? "#fff" : "var(--color-text-secondary)",
-                transition: "all 0.15s",
-              })}
+              style={({ isActive }) => linkStyle(isActive)}
             >
-              <span style={{ fontSize: "16px" }}>{icon}</span>
+              <Icon size={17} strokeWidth={1.8} />
               <span>{label}</span>
             </NavLink>
           ))}
@@ -129,7 +115,7 @@ export default function Sidebar() {
           borderTop: "1px solid var(--color-border)",
           display: "flex",
           flexDirection: "column",
-          gap: "12px",
+          gap: "8px",
         }}
       >
         <div
@@ -148,11 +134,7 @@ export default function Sidebar() {
               marginBottom: "4px",
             }}
           >
-            <span
-              style={{ color: "var(--color-orange-primary)", fontSize: "14px" }}
-            >
-              ⚡
-            </span>
+            <Zap size={14} color="var(--color-orange-primary)" />
             <span
               style={{
                 fontSize: "13px",
@@ -186,7 +168,8 @@ export default function Sidebar() {
               gap: "4px",
             }}
           >
-            Visit Help Center →
+            Visit Help Center{" "}
+            <ChevronLeft size={12} style={{ transform: "rotate(180deg)" }} />
           </button>
         </div>
 
@@ -196,9 +179,9 @@ export default function Sidebar() {
             display: "flex",
             alignItems: "center",
             gap: "8px",
-            padding: "8px 12px",
+            padding: "9px 12px",
             borderRadius: "8px",
-            fontSize: "13px",
+            fontSize: "14px",
             color: "var(--color-text-secondary)",
             background: "none",
             border: "none",
@@ -206,8 +189,17 @@ export default function Sidebar() {
             width: "100%",
             transition: "all 0.15s",
           }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.05)";
+            e.currentTarget.style.color = "var(--color-text-primary)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = "transparent";
+            e.currentTarget.style.color = "var(--color-text-secondary)";
+          }}
         >
-          <span>← Sair</span>
+          <LogOut size={17} strokeWidth={1.8} />
+          <span>Sair</span>
         </button>
       </div>
     </aside>

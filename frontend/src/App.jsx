@@ -4,6 +4,7 @@ import PrivateRoute from "./components/PrivateRoute";
 import AppLayout from "./components/layout/AppLayout";
 import Login from "./pages/auth/Login";
 import Dashboard from "./pages/dashboard/Dashboard";
+import Tickets from "./pages/tickets/Tickets";
 
 export default function App() {
   return (
@@ -21,8 +22,9 @@ export default function App() {
           >
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
+            <Route path="tickets" element={<Tickets />} />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>
-          <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

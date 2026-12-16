@@ -56,7 +56,7 @@ The project is in active development. This README describes only what exists tod
 | Layer    | Technology                                                   |
 | -------- | ------------------------------------------------------------ |
 | Frontend | React 19, Vite 8, Tailwind CSS 4, React Router 7, Axios      |
-| Backend  | Node.js (ESM), Express 4, Mongoose 8, jsonwebtoken, bcryptjs |
+| Backend  | Node.js (ESM), Express 4, Mongoose 9, jsonwebtoken, bcryptjs |
 | Database | MongoDB Atlas (free tier)                                    |
 | Icons    | Lucide React                                                 |
 | Tooling  | ESLint, Prettier                                             |

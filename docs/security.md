@@ -30,7 +30,6 @@ Este documento registra as decisões de segurança, os controles existentes e as
 - `POST /auth/register` é público e não atômico.
 - Escopo do agente incompleto em algumas rotas e referências cruzadas entre empresas não validadas (ver plano de endurecimento).
 - `clientToken` de ativos guardado em texto puro.
-- Driver MongoDB incluído no Mongoose 8 com vulnerabilidades conhecidas; corrigido apenas no Mongoose 9.
 - Testes automatizados ainda cobrem só a base (autenticação, papéis e isolamento simples).
 
 ## Plano de resposta a incidentes (rascunho)

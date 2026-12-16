@@ -20,6 +20,7 @@ Este documento registra as decisões de segurança, os controles existentes e as
 - Handler central de erros: respostas 500 genéricas, sem stack.
 - Cabeçalhos de segurança com Helmet (CSP padrão, `nosniff`, HSTS, sem `X-Powered-By`).
 - Rate limit por IP: API em geral (300 req/15 min), login (10 falhas/15 min), cadastro de empresa (10/hora) e rota pública do token de ativo (60 req/15 min, corpo até 10 KB). Contadores em memória: reiniciam com o processo e não são compartilhados entre instâncias.
+- Token do App Client por ativo: 256 bits aleatórios, exibido uma única vez (na criação ou ao regenerar), guardado só como hash SHA-256 (`select: false`, índice único). A rota pública aceita apenas campos conhecidos de especificação, com tipos e tamanhos limitados.
 - `trust proxy` configurável por `TRUST_PROXY`, para o rate limit enxergar o IP real atrás do proxy da hospedagem.
 - Log estruturado em JSON (método, caminho, status e duração). O caminho é saneado (sem query string; ids e tokens viram `:id`); o corpo da requisição, IPs, senhas e tokens nunca são registrados. Erros registram só nome e código, porque mensagens podem conter dados (ex.: chave duplicada com e-mail).
 - `.env` ignorado pelo Git; `backend/.env.example` sem valores reais.
@@ -37,7 +38,6 @@ Este documento registra as decisões de segurança, os controles existentes e as
 ## Limitações conhecidas
 
 - Token de sessão em `localStorage` (exposto a XSS).
-- `clientToken` de ativos guardado em texto puro.
 - Testes automatizados ainda cobrem só a base (autenticação, papéis e isolamento simples).
 
 ## Plano de resposta a incidentes (rascunho)

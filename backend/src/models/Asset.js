@@ -46,13 +46,25 @@ const assetSchema = new mongoose.Schema(
       enum: ["operational", "maintenance", "retired"],
       default: "operational",
     },
-    clientToken: {
+    clientTokenHash: {
       type: String,
+      select: false,
+    },
+    clientTokenGeneratedAt: {
+      type: Date,
       default: null,
     },
   },
   {
     timestamps: true,
+  },
+);
+
+assetSchema.index(
+  { clientTokenHash: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { clientTokenHash: { $type: "string" } },
   },
 );
 

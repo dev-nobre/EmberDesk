@@ -5,6 +5,7 @@ import {
   getAsset,
   updateAsset,
   updateAssetByToken,
+  regenerateClientToken,
   deleteAsset,
 } from "../controllers/assetController.js";
 import { protect, restrictTo } from "../middleware/authMiddleware.js";
@@ -34,6 +35,12 @@ router.get("/", validate(listAssetsSchema), listAssets);
 router.get("/:id", validate(assetIdSchema), getAsset);
 router.post("/", adminOnly, validate(createAssetSchema), createAsset);
 router.patch("/:id", adminOnly, validate(updateAssetSchema), updateAsset);
+router.post(
+  "/:id/token",
+  adminOnly,
+  validate(assetIdSchema),
+  regenerateClientToken,
+);
 router.delete("/:id", adminOnly, validate(assetIdSchema), deleteAsset);
 
 export default router;

@@ -31,7 +31,7 @@ The project is in active development. This README describes only what exists tod
 - Multi-tenant isolation by a `company` field on every document
 - Users: list, create, update and deactivate (super_admin manages admins and agents, admin manages agents, nobody deactivates themselves)
 - Customers: list, read, create, update, link and unlink agents
-- Assets: list, read, create, update and delete; a public token route reserved for a future desktop client
+- Assets: list, read, create, update and delete; each asset gets a client token (shown once, stored only as a SHA-256 hash, regenerable) for a public, rate-limited update route reserved for a future desktop client
 - Tickets: list with status, priority, customer and pagination filters; create, read, update, rate, comment and delete
 
 **Frontend**

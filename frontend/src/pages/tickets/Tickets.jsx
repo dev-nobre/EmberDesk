@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import Topbar from "../../components/layout/Topbar";
@@ -101,40 +101,53 @@ function Select({ value, onChange, options, placeholder }) {
 }
 
 export default function Tickets() {
-  const [tickets, setTickets] = useState([]);
-  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [pages, setPages] = useState(1);
-  const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [reloadCount, setReloadCount] = useState(0);
   const [filters, setFilters] = useState({
     status: "",
     priority: "",
     category: "",
   });
+  const [result, setResult] = useState({
+    key: null,
+    tickets: [],
+    total: 0,
+    pages: 1,
+  });
   const navigate = useNavigate();
   const limit = 10;
 
-  const fetchTickets = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams({ page, limit });
-      if (filters.status) params.append("status", filters.status);
-      if (filters.priority) params.append("priority", filters.priority);
-      const { data } = await api.get(`/tickets?${params}`);
-      setTickets(data.tickets);
-      setTotal(data.total);
-      setPages(data.pages);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  }, [page, filters]);
+  const params = new URLSearchParams({ page, limit });
+  if (filters.status) params.append("status", filters.status);
+  if (filters.priority) params.append("priority", filters.priority);
+  const requestKey = `${params}#${reloadCount}`;
+  const loading = result.key !== requestKey;
+  const { tickets, total, pages } = result;
 
   useEffect(() => {
-    fetchTickets();
-  }, [fetchTickets]);
+    let cancelled = false;
+    const query = requestKey.split("#")[0];
+    api
+      .get(`/tickets?${query}`)
+      .then(({ data }) => {
+        if (cancelled) return;
+        setResult({
+          key: requestKey,
+          tickets: data.tickets,
+          total: data.total,
+          pages: data.pages,
+        });
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        console.error(e);
+        setResult((r) => ({ ...r, key: requestKey }));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [requestKey]);
 
   const getInitials = (name) =>
     name
@@ -551,7 +564,7 @@ export default function Tickets() {
           onClose={() => setShowModal(false)}
           onCreated={() => {
             setShowModal(false);
-            fetchTickets();
+            setReloadCount((c) => c + 1);
           }}
         />
       )}

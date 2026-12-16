@@ -47,7 +47,7 @@ The project is in active development. This README describes only what exists tod
 - Ticket categories are free text; there are no hierarchical categories yet.
 - Ticket detail, reports, knowledge base, notifications and settings pages do not exist yet (their sidebar links lead back to the dashboard).
 - The session token is stored in `localStorage`; moving it to an `HttpOnly` cookie is planned.
-- There are no automated tests yet.
+- Automated tests cover only a baseline of authentication, roles and tenant isolation.
 
 ---
 
@@ -129,16 +129,17 @@ npm run dev
 
 ### Scripts
 
-| Folder      | Script                 | Description                         |
-| ----------- | ---------------------- | ----------------------------------- |
-| root        | `npm run format`       | Format the repository with Prettier |
-| root        | `npm run format:check` | Check formatting                    |
-| `backend/`  | `npm run dev`          | Start the API with `node --watch`   |
-| `backend/`  | `npm start`            | Start the API                       |
-| `backend/`  | `npm run lint`         | Lint the backend                    |
-| `frontend/` | `npm run dev`          | Start the Vite dev server           |
-| `frontend/` | `npm run build`        | Production build                    |
-| `frontend/` | `npm run lint`         | Lint the frontend                   |
+| Folder      | Script                 | Description                           |
+| ----------- | ---------------------- | ------------------------------------- |
+| root        | `npm run format`       | Format the repository with Prettier   |
+| root        | `npm run format:check` | Check formatting                      |
+| `backend/`  | `npm run dev`          | Start the API with `node --watch`     |
+| `backend/`  | `npm start`            | Start the API                         |
+| `backend/`  | `npm run lint`         | Lint the backend                      |
+| `backend/`  | `npm test`             | Run the API tests (in-memory MongoDB) |
+| `frontend/` | `npm run dev`          | Start the Vite dev server             |
+| `frontend/` | `npm run build`        | Production build                      |
+| `frontend/` | `npm run lint`         | Lint the frontend                     |
 
 ---
 

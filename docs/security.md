@@ -31,7 +31,7 @@ Este documento registra as decisões de segurança, os controles existentes e as
 - Escopo do agente incompleto em algumas rotas e referências cruzadas entre empresas não validadas (ver plano de endurecimento).
 - `clientToken` de ativos guardado em texto puro.
 - Driver MongoDB incluído no Mongoose 8 com vulnerabilidades conhecidas; corrigido apenas no Mongoose 9.
-- Sem testes automatizados.
+- Testes automatizados ainda cobrem só a base (autenticação, papéis e isolamento simples).
 
 ## Plano de resposta a incidentes (rascunho)
 

@@ -67,7 +67,7 @@ The system supports a hierarchical multi-tenant model: one IT company can serve 
 
 - Daily resolved ticket counter (resets at midnight)
 - Ticket volume by status, priority, and client
-- Agent performance tracking *(coming soon)*
+- Agent performance tracking _(coming soon)_
 
 **Additional Modules**
 
@@ -80,13 +80,13 @@ The system supports a hierarchical multi-tenant model: one IT company can serve 
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
+| Layer    | Technology                                        |
+| -------- | ------------------------------------------------- |
 | Frontend | React 18, Vite, Tailwind CSS, React Router, Axios |
-| Backend | Node.js, Express, Mongoose |
-| Database | MongoDB Atlas |
-| Auth | JWT (JSON Web Tokens) |
-| Icons | Lucide React |
+| Backend  | Node.js, Express, Mongoose                        |
+| Database | MongoDB Atlas                                     |
+| Auth     | JWT (JSON Web Tokens)                             |
+| Icons    | Lucide React                                      |
 
 ---
 

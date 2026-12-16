@@ -1,36 +1,48 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthProvider";
+import { ToastProvider } from "./contexts/ToastProvider";
 import PrivateRoute from "./components/PrivateRoute";
+import ErrorBoundary from "./components/ErrorBoundary";
 import AppLayout from "./components/layout/AppLayout";
-import Login from "./pages/auth/Login";
-import Dashboard from "./pages/dashboard/Dashboard";
-import Tickets from "./pages/tickets/Tickets";
-import Customers from "./pages/customers/Customers";
-import Assets from "./pages/assets/Assets";
+import Spinner from "./components/ui/Spinner";
+
+const Login = lazy(() => import("./pages/auth/Login"));
+const Dashboard = lazy(() => import("./pages/dashboard/Dashboard"));
+const Tickets = lazy(() => import("./pages/tickets/Tickets"));
+const Customers = lazy(() => import("./pages/customers/Customers"));
+const Assets = lazy(() => import("./pages/assets/Assets"));
+const NotFound = lazy(() => import("./pages/errors/NotFound"));
 
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route
-            path="/"
-            element={
-              <PrivateRoute>
-                <AppLayout />
-              </PrivateRoute>
-            }
-          >
-            <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="tickets" element={<Tickets />} />
-            <Route path="customers" element={<Customers />} />
-            <Route path="assets" element={<Assets />} />
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
-          </Route>
-        </Routes>
-      </AuthProvider>
+      <ErrorBoundary>
+        <AuthProvider>
+          <ToastProvider>
+            <Suspense fallback={<Spinner />}>
+              <Routes>
+                <Route path="/login" element={<Login />} />
+                <Route
+                  path="/"
+                  element={
+                    <PrivateRoute>
+                      <AppLayout />
+                    </PrivateRoute>
+                  }
+                >
+                  <Route index element={<Navigate to="/dashboard" replace />} />
+                  <Route path="dashboard" element={<Dashboard />} />
+                  <Route path="tickets" element={<Tickets />} />
+                  <Route path="customers" element={<Customers />} />
+                  <Route path="assets" element={<Assets />} />
+                  <Route path="*" element={<NotFound />} />
+                </Route>
+              </Routes>
+            </Suspense>
+          </ToastProvider>
+        </AuthProvider>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 }

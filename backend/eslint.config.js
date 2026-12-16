@@ -11,5 +11,8 @@ export default defineConfig([
       sourceType: "module",
       globals: globals.node,
     },
+    rules: {
+      "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+    },
   },
 ]);

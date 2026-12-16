@@ -8,23 +8,33 @@ import {
   removeAgentFromCustomer,
 } from "../controllers/customerController.js";
 import { protect, restrictTo } from "../middleware/authMiddleware.js";
+import { validate } from "../middleware/validate.js";
+import {
+  createCustomerSchema,
+  updateCustomerSchema,
+  customerIdSchema,
+  assignAgentSchema,
+} from "../validation/customerSchemas.js";
 
 const router = express.Router();
+const adminOnly = restrictTo("super_admin", "admin");
 
 router.use(protect);
 
 router.get("/", listCustomers);
-router.get("/:id", getCustomer);
-router.post("/", restrictTo("super_admin", "admin"), createCustomer);
-router.patch("/:id", restrictTo("super_admin", "admin"), updateCustomer);
+router.get("/:id", validate(customerIdSchema), getCustomer);
+router.post("/", adminOnly, validate(createCustomerSchema), createCustomer);
+router.patch("/:id", adminOnly, validate(updateCustomerSchema), updateCustomer);
 router.post(
   "/:id/assign",
-  restrictTo("super_admin", "admin"),
+  adminOnly,
+  validate(assignAgentSchema),
   assignAgentToCustomer,
 );
 router.post(
   "/:id/unassign",
-  restrictTo("super_admin", "admin"),
+  adminOnly,
+  validate(assignAgentSchema),
   removeAgentFromCustomer,
 );
 

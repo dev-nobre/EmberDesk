@@ -6,6 +6,7 @@ export const createAsset = async (req, res) => {
     const {
       name,
       type,
+      status,
       serialNumber,
       customer,
       assignedTo,
@@ -18,6 +19,7 @@ export const createAsset = async (req, res) => {
     const asset = await Asset.create({
       name,
       type,
+      status,
       serialNumber,
       customer,
       assignedTo,

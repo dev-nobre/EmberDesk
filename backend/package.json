@@ -14,7 +14,7 @@
     "dotenv": "16.6.1",
     "express": "4.22.3",
     "jsonwebtoken": "9.0.3",
-    "mongoose": "8.24.15"
+    "mongoose": "9.13.6"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

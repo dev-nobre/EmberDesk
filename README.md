@@ -26,7 +26,7 @@ The project is in active development. This README describes only what exists tod
 
 **Backend (REST API)**
 
-- Company registration with a `super_admin` account (enabled only when `ALLOW_COMPANY_REGISTRATION=true`), login, `GET /me` and password change (JWT, 7 days; changing the password or deactivating a user revokes existing sessions)
+- Company registration with a `super_admin` account (enabled only when `ALLOW_COMPANY_REGISTRATION=true`), login, `GET /me` logout and password change. The session is a JWT in an `HttpOnly`, `SameSite=Lax` cookie (persistent for 7 days with "remember me", otherwise a browser-session cookie); unsafe requests require the `X-Requested-With: EmberDesk` header and an allowed `Origin`. Changing the password or deactivating a user revokes existing sessions
 - Roles `super_admin`, `admin` and `agent`, with route-level restrictions
 - Multi-tenant isolation by a `company` field on every document
 - Users: list, create, update and deactivate (super_admin manages admins and agents, admin manages agents, nobody deactivates themselves)
@@ -46,7 +46,6 @@ The project is in active development. This README describes only what exists tod
 
 - Ticket categories are free text; there are no hierarchical categories yet.
 - Ticket detail, reports, knowledge base, notifications and settings pages do not exist yet (their sidebar links lead back to the dashboard).
-- The session token is stored in `localStorage`; moving it to an `HttpOnly` cookie is planned.
 - Automated tests cover only a baseline of authentication, roles and tenant isolation.
 
 ---
@@ -126,8 +125,8 @@ npm run dev
 npm run dev
 ```
 
+- Frontend: `http://localhost:5173` (open this one; Vite proxies `/api` to the API, so the session cookie stays on the same origin)
 - API: `http://localhost:5000` (health check at `/health`)
-- Frontend: `http://localhost:5173`
 
 ### Scripts
 
@@ -151,7 +150,7 @@ npm run dev
 - [x] Ticket CRUD with comments and ratings
 - [x] Customer and asset management (basic)
 - [ ] Input validation, rate limiting, security headers and automated tests
-- [ ] Cookie-based session (`HttpOnly`)
+- [x] Cookie-based session (`HttpOnly`)
 - [ ] Hierarchical ticket categories with default priority
 - [ ] Ticket detail page and server-side search
 - [ ] Dashboard statistics ("resolved today")

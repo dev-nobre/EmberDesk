@@ -28,16 +28,15 @@ Observações:
 - Campos de texto livre (descrição de chamado, comentários, `assignedTo` do ativo) podem conter dados pessoais ou sensíveis digitados pelo usuário. A interface deverá orientar a não incluir senhas nem dados sensíveis.
 - O MongoDB Atlas provavelmente hospeda os dados fora do Brasil: avaliar transferência internacional (art. 33). Provedor e região: a definir.
 
-## Armazenamento no navegador
+## Cookies e armazenamento no navegador
 
-| Item              | Tipo           | Finalidade                                                          | Essencial |
-| ----------------- | -------------- | ------------------------------------------------------------------- | --------- |
-| `emberdesk_token` | `localStorage` | Token de sessão (JWT, 7 dias)                                       | Sim       |
-| `emberdesk_user`  | `localStorage` | Perfil do usuário logado (hoje inclui o token duplicado, a remover) | Sim       |
+| Item                | Tipo   | Finalidade                                                                 | Duração                                             | Essencial |
+| ------------------- | ------ | -------------------------------------------------------------------------- | --------------------------------------------------- | --------- |
+| `emberdesk_session` | Cookie | Sessão autenticada (JWT; `HttpOnly`, `SameSite=Lax`, `Secure` em produção) | Até fechar o navegador, ou 7 dias com "Remember me" | Sim       |
 
-- Cookies: nenhum.
+- `localStorage` e `sessionStorage`: nenhum dado. As chaves antigas `emberdesk_token` e `emberdesk_user` são apagadas ao abrir o app.
 - Scripts, fontes, CDNs de terceiros e analytics: nenhum.
-- Como não há item não essencial, não há banner de consentimento. Qualquer item não essencial futuro exigirá consentimento prévio.
+- Como só existe o cookie essencial, não há banner de consentimento. O cookie deve constar da Política de Cookies. Qualquer item não essencial futuro exigirá consentimento prévio.
 
 ## Pendências
 

@@ -26,7 +26,7 @@ export const createTicket = async (req, res) => {
     await ticket.populate("customer", "name email");
 
     res.status(201).json(ticket);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -63,7 +63,7 @@ export const listTickets = async (req, res) => {
       page: Number(page),
       pages: Math.ceil(total / Number(limit)),
     });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -88,7 +88,7 @@ export const getTicket = async (req, res) => {
     }
 
     res.json(ticket);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -122,7 +122,7 @@ export const updateTicket = async (req, res) => {
     await ticket.populate("customer", "name email");
 
     res.json(ticket);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -147,7 +147,7 @@ export const rateTicket = async (req, res) => {
     await ticket.save();
 
     res.json({ message: "Avaliação registrada", rating: ticket.rating });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -173,7 +173,7 @@ export const addComment = async (req, res) => {
 
     const newComment = ticket.comments[ticket.comments.length - 1];
     res.status(201).json(newComment);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -191,7 +191,7 @@ export const deleteTicket = async (req, res) => {
 
     await ticket.deleteOne();
     res.json({ message: "Chamado removido com sucesso" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };

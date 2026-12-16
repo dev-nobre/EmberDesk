@@ -30,7 +30,7 @@ export const createAsset = async (req, res) => {
     await asset.populate("customer", "name");
 
     res.status(201).json(asset);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -54,7 +54,7 @@ export const listAssets = async (req, res) => {
       .sort({ createdAt: -1 });
 
     res.json(assets);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -71,7 +71,7 @@ export const getAsset = async (req, res) => {
     }
 
     res.json(asset);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -102,7 +102,7 @@ export const updateAsset = async (req, res) => {
     await asset.populate("customer", "name");
 
     res.json(asset);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -125,7 +125,7 @@ export const updateAssetByToken = async (req, res) => {
     await asset.save();
 
     res.json({ message: "Asset atualizado com sucesso" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -144,7 +144,7 @@ export const deleteAsset = async (req, res) => {
     await asset.deleteOne();
 
     res.json({ message: "Asset removido com sucesso" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };

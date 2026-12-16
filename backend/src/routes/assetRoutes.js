@@ -19,15 +19,18 @@ import {
   updateByTokenSchema,
 } from "../validation/assetSchemas.js";
 
-const router = express.Router();
-const adminOnly = restrictTo("super_admin", "admin");
+// Public route used by the desktop client: it authenticates by token, not by session cookie.
+export const assetTokenRoutes = express.Router();
 
-router.patch(
-  "/token/:clientToken",
+assetTokenRoutes.patch(
+  "/:clientToken",
   clientTokenLimiter,
   validate(updateByTokenSchema),
   updateAssetByToken,
 );
+
+const router = express.Router();
+const adminOnly = restrictTo("super_admin", "admin");
 
 router.use(protect);
 

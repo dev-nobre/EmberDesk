@@ -1,7 +1,12 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { startDatabase, clearDatabase, stopDatabase } from "./helpers/db.js";
-import { api, registerCompany } from "./helpers/factory.js";
+import {
+  api,
+  registerCompany,
+  auth,
+  sessionCookie,
+} from "./helpers/factory.js";
 
 before(startDatabase);
 beforeEach(clearDatabase);
@@ -21,7 +26,7 @@ test("login accepts valid credentials and rejects a wrong password", async () =>
     .post("/api/auth/login")
     .send({ email: "owner@alpha.test", password: "owner-password-123" });
   assert.equal(ok.status, 200);
-  assert.ok(ok.body.token);
+  assert.ok(sessionCookie(ok));
 
   const wrong = await api()
     .post("/api/auth/login")
@@ -35,9 +40,7 @@ test("me requires a valid token", async () => {
   const missing = await api().get("/api/auth/me");
   assert.equal(missing.status, 401);
 
-  const me = await api()
-    .get("/api/auth/me")
-    .set("Authorization", `Bearer ${token}`);
+  const me = await api().get("/api/auth/me").set(auth(token));
   assert.equal(me.status, 200);
   assert.equal(me.body.email, "owner@alpha.test");
   assert.equal(me.body.password, undefined);

@@ -1,13 +1,16 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { startDatabase, clearDatabase, stopDatabase } from "./helpers/db.js";
-import { api, registerCompany, createCustomer } from "./helpers/factory.js";
+import {
+  api,
+  registerCompany,
+  createCustomer,
+  auth,
+} from "./helpers/factory.js";
 
 before(startDatabase);
 beforeEach(clearDatabase);
 after(stopDatabase);
-
-const auth = (token) => ({ Authorization: `Bearer ${token}` });
 
 test("invalid payload returns 400 in the standard format", async () => {
   const { token } = await registerCompany("Alpha");

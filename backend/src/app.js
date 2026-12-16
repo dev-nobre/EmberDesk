@@ -5,10 +5,12 @@ import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import ticketRoutes from "./routes/ticketRoutes.js";
 import customerRoutes from "./routes/customerRoutes.js";
-import assetRoutes from "./routes/assetRoutes.js";
+import assetRoutes, { assetTokenRoutes } from "./routes/assetRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { apiLimiter } from "./middleware/rateLimits.js";
+import { csrfProtection } from "./middleware/csrf.js";
+import { allowedOrigins } from "./config/origins.js";
 
 const app = express();
 
@@ -16,7 +18,7 @@ app.set("trust proxy", Number(process.env.TRUST_PROXY || 0));
 
 app.use(helmet());
 app.use(requestLogger);
-app.use(cors({ origin: ["http://localhost:5173", "http://localhost:5174"] }));
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use("/api/assets/token", express.json({ limit: "10kb" }));
 app.use(express.json({ limit: "100kb" }));
 
@@ -25,6 +27,8 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api", apiLimiter);
+app.use("/api/assets/token", assetTokenRoutes);
+app.use("/api", csrfProtection);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/tickets", ticketRoutes);

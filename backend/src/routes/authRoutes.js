@@ -4,6 +4,7 @@ import {
   login,
   getMe,
   changePassword,
+  logout,
 } from "../controllers/authController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { validate } from "../middleware/validate.js";
@@ -23,6 +24,7 @@ router.post(
   registerCompany,
 );
 router.post("/login", loginLimiter, validate(loginSchema), login);
+router.post("/logout", logout);
 router.get("/me", protect, getMe);
 router.patch(
   "/password",

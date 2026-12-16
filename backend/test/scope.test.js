@@ -9,13 +9,12 @@ import {
   createTicket,
   createAsset,
   assignAgent,
+  auth,
 } from "./helpers/factory.js";
 
 before(startDatabase);
 beforeEach(clearDatabase);
 after(stopDatabase);
-
-const auth = (token) => ({ Authorization: `Bearer ${token}` });
 
 const setupTwoCompanies = async () => {
   const alpha = await registerCompany("Alpha");

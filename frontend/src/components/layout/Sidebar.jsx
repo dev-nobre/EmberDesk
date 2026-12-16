@@ -1,31 +1,23 @@
 import { NavLink, useNavigate } from "react-router-dom";
+import { LayoutDashboard, Ticket, Users, Monitor, LogOut } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
-import {
-  LayoutDashboard,
-  Ticket,
-  BarChart2,
-  BookOpen,
-  Users,
-  Monitor,
-  Bell,
-  Settings,
-  LogOut,
-} from "lucide-react";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { to: "/tickets", icon: Ticket, label: "Tickets" },
-  { to: "/reports", icon: BarChart2, label: "Reports" },
-  { to: "/knowledge-base", icon: BookOpen, label: "Knowledge Base" },
   { to: "/customers", icon: Users, label: "Customers" },
   { to: "/assets", icon: Monitor, label: "Assets" },
-  { to: "/notifications", icon: Bell, label: "Notifications" },
 ];
 
-const adminItems = [{ to: "/settings", icon: Settings, label: "Settings" }];
+const linkClass = ({ isActive }) =>
+  `flex items-center gap-2.5 rounded-lg px-3 py-[9px] text-sm transition-colors ${
+    isActive
+      ? "bg-brand font-semibold text-on-brand"
+      : "text-muted hover:bg-white/5 hover:text-fg"
+  }`;
 
 export default function Sidebar() {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -33,116 +25,30 @@ export default function Sidebar() {
     navigate("/login");
   };
 
-  const linkStyle = (isActive) => ({
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    padding: "9px 12px",
-    borderRadius: "8px",
-    fontSize: "14px",
-    fontWeight: isActive ? "600" : "400",
-    textDecoration: "none",
-    backgroundColor: isActive ? "var(--color-orange-primary)" : "transparent",
-    color: isActive ? "#fff" : "var(--color-text-secondary)",
-    transition: "all 0.15s",
-  });
-
   return (
-    <aside
-      style={{
-        width: "240px",
-        minHeight: "100vh",
-        backgroundColor: "var(--color-surface)",
-        borderRight: "1px solid var(--color-border)",
-        display: "flex",
-        flexDirection: "column",
-        flexShrink: 0,
-      }}
-    >
-      <div style={{ padding: "24px 20px 16px" }}>
-        <span style={{ fontSize: "20px", fontWeight: "700" }}>
-          <span style={{ color: "var(--color-orange-primary)" }}>Ember</span>
-          <span style={{ color: "var(--color-text-primary)" }}>Desk</span>
-        </span>
+    <aside className="flex min-h-screen w-60 shrink-0 flex-col border-r border-line bg-surface">
+      <div className="px-5 pt-6 pb-4 text-xl font-bold">
+        <span className="text-brand">Ember</span>
+        <span className="text-fg">Desk</span>
       </div>
 
-      <nav
-        style={{
-          flex: 1,
-          padding: "8px 12px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "2px",
-        }}
-      >
+      <nav aria-label="Main" className="flex flex-1 flex-col gap-0.5 px-3 py-2">
         {navItems.map(({ to, icon: Icon, label }) => (
-          <NavLink
-            key={to}
-            to={to}
-            style={({ isActive }) => linkStyle(isActive)}
-          >
-            <Icon size={17} strokeWidth={1.8} />
+          <NavLink key={to} to={to} className={linkClass}>
+            <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
             <span>{label}</span>
           </NavLink>
         ))}
-
-        <div
-          style={{
-            height: "1px",
-            backgroundColor: "var(--color-border)",
-            margin: "8px 0",
-          }}
-        />
-
-        {(user?.role === "super_admin" || user?.role === "admin") &&
-          adminItems.map(({ to, icon: Icon, label }) => (
-            <NavLink
-              key={to}
-              to={to}
-              style={({ isActive }) => linkStyle(isActive)}
-            >
-              <Icon size={17} strokeWidth={1.8} />
-              <span>{label}</span>
-            </NavLink>
-          ))}
       </nav>
 
-      <div
-        style={{
-          padding: "16px 12px",
-          borderTop: "1px solid var(--color-border)",
-          display: "flex",
-          flexDirection: "column",
-          gap: "8px",
-        }}
-      >
+      <div className="border-t border-line px-3 py-4">
         <button
+          type="button"
           onClick={handleLogout}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            padding: "9px 12px",
-            borderRadius: "8px",
-            fontSize: "14px",
-            color: "var(--color-text-secondary)",
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            width: "100%",
-            transition: "all 0.15s",
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.05)";
-            e.currentTarget.style.color = "var(--color-text-primary)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = "transparent";
-            e.currentTarget.style.color = "var(--color-text-secondary)";
-          }}
+          className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-[9px] text-sm text-muted transition-colors hover:bg-white/5 hover:text-fg"
         >
-          <LogOut size={17} strokeWidth={1.8} />
-          <span>Sair</span>
+          <LogOut size={17} strokeWidth={1.8} aria-hidden="true" />
+          <span>Sign out</span>
         </button>
       </div>
     </aside>

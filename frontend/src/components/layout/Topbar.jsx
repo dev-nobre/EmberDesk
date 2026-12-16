@@ -1,91 +1,31 @@
 import { useAuth } from "../../hooks/useAuth";
+import Avatar from "../ui/Avatar";
+
+const roleLabels = {
+  super_admin: "Super admin",
+  admin: "Admin",
+  agent: "Agent",
+};
 
 export default function Topbar({ title, subtitle }) {
   const { user } = useAuth();
 
-  const initials = user?.name
-    ?.split(" ")
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-
   return (
-    <header
-      style={{
-        height: "64px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "0 28px",
-        borderBottom: "1px solid var(--color-border)",
-        backgroundColor: "var(--color-bg)",
-        flexShrink: 0,
-      }}
-    >
+    <header className="flex h-16 shrink-0 items-center justify-between border-b border-line bg-canvas px-7">
       <div>
-        <h1
-          style={{
-            fontSize: "20px",
-            fontWeight: "700",
-            color: "var(--color-text-primary)",
-          }}
-        >
-          {title}
-        </h1>
-        {subtitle && (
-          <p
-            style={{
-              fontSize: "13px",
-              color: "var(--color-text-secondary)",
-              marginTop: "1px",
-            }}
-          >
-            {subtitle}
-          </p>
-        )}
+        <h1 className="text-xl font-bold text-fg">{title}</h1>
+        {subtitle && <p className="mt-px text-[13px] text-muted">{subtitle}</p>}
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <div
-            style={{
-              width: "34px",
-              height: "34px",
-              borderRadius: "50%",
-              backgroundColor: "var(--color-orange-primary)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "13px",
-              fontWeight: "700",
-              color: "#fff",
-              flexShrink: 0,
-            }}
-          >
-            {initials}
-          </div>
-          <div>
-            <p
-              style={{
-                fontSize: "13px",
-                fontWeight: "600",
-                color: "var(--color-text-primary)",
-                lineHeight: 1,
-              }}
-            >
-              {user?.name}
-            </p>
-            <p
-              style={{
-                fontSize: "11px",
-                color: "var(--color-text-secondary)",
-                marginTop: "2px",
-              }}
-            >
-              {user?.role}
-            </p>
-          </div>
+      <div className="flex items-center gap-2.5">
+        <Avatar name={user?.name} tone="brand" size="md" />
+        <div>
+          <p className="text-[13px] leading-none font-semibold text-fg">
+            {user?.name}
+          </p>
+          <p className="mt-0.5 text-[11px] text-muted">
+            {roleLabels[user?.role]}
+          </p>
         </div>
       </div>
     </header>

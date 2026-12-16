@@ -44,3 +44,17 @@ export const createTicket = async (token, customerId, title = "Printer") => {
     .send({ title, description: "Does not print", customer: customerId });
   return res.body;
 };
+
+export const assignAgent = (token, customerId, agentId) =>
+  api()
+    .post(`/api/customers/${customerId}/assign`)
+    .set("Authorization", `Bearer ${token}`)
+    .send({ agentId });
+
+export const createAsset = async (token, customerId) => {
+  const res = await api()
+    .post("/api/assets")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ name: "Workstation 01", customer: customerId });
+  return res.body;
+};

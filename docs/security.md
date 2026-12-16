@@ -8,7 +8,8 @@ Este documento registra as decisões de segurança, os controles existentes e as
 
 - Senhas com hash bcrypt (custo 10).
 - Autenticação por JWT (7 dias) no cabeçalho `Authorization: Bearer`.
-- Isolamento multi-tenant por campo `company` filtrado nas consultas.
+- Isolamento multi-tenant por campo `company` filtrado nas consultas, inclusive nas referências: cliente, ativo, responsável e agente informados no corpo precisam pertencer à empresa do usuário.
+- Escopo do agente unificado (`src/utils/scope.js`): o agente só vê clientes vinculados a ele; sem vínculos, recebe listas vazias e 404 por id.
 - Restrição por papel (`super_admin`, `admin`, `agent`) nas rotas administrativas.
 - Validação com Zod de body, query e params em todas as rotas: campos desconhecidos são recusados, ObjectIds e tipos são verificados (bloqueia operadores como `$ne` vindos do cliente) e erros retornam 400 em formato padronizado (`message` e `errors[]`).
 - Corpo JSON limitado a 100 KB (413 acima disso); JSON malformado retorna 400.
@@ -30,7 +31,6 @@ Este documento registra as decisões de segurança, os controles existentes e as
 - Sem rate limit nem cabeçalhos de segurança (Helmet).
 - Token de sessão em `localStorage` (exposto a XSS).
 - `POST /auth/register` é público e não atômico.
-- Escopo do agente incompleto em algumas rotas e referências cruzadas entre empresas não validadas (ver plano de endurecimento).
 - `clientToken` de ativos guardado em texto puro.
 - Testes automatizados ainda cobrem só a base (autenticação, papéis e isolamento simples).
 

@@ -1,5 +1,22 @@
 import Customer from "../models/Customer.js";
 import User from "../models/User.js";
+import { canAccessCustomer, scopedFilter } from "../utils/scope.js";
+
+const customerNotFound = (res) =>
+  res.status(404).json({ message: "Cliente não encontrado" });
+
+const agentNotFound = (res) =>
+  res.status(404).json({ message: "Agente não encontrado" });
+
+const findCompanyCustomer = (req) =>
+  Customer.findOne({ _id: req.params.id, company: req.user.company._id });
+
+const findCompanyAgent = (req) =>
+  User.findOne({
+    _id: req.body.agentId,
+    company: req.user.company._id,
+    role: "agent",
+  });
 
 export const createCustomer = async (req, res) => {
   try {
@@ -20,13 +37,9 @@ export const createCustomer = async (req, res) => {
 
 export const listCustomers = async (req, res) => {
   try {
-    const filter = { company: req.user.company._id };
-
-    if (req.user.role === "agent" && req.user.customers.length > 0) {
-      filter._id = { $in: req.user.customers };
-    }
-
-    const customers = await Customer.find(filter).sort({ createdAt: -1 });
+    const customers = await Customer.find(scopedFilter(req.user, "_id")).sort({
+      createdAt: -1,
+    });
 
     res.json(customers);
   } catch {
@@ -36,14 +49,12 @@ export const listCustomers = async (req, res) => {
 
 export const getCustomer = async (req, res) => {
   try {
-    const customer = await Customer.findOne({
-      _id: req.params.id,
-      company: req.user.company._id,
-    });
-
-    if (!customer) {
-      return res.status(404).json({ message: "Cliente não encontrado" });
+    if (!canAccessCustomer(req.user, req.params.id)) {
+      return customerNotFound(res);
     }
+
+    const customer = await findCompanyCustomer(req);
+    if (!customer) return customerNotFound(res);
 
     res.json(customer);
   } catch {
@@ -55,14 +66,8 @@ export const updateCustomer = async (req, res) => {
   try {
     const { name, email, phone, active } = req.body;
 
-    const customer = await Customer.findOne({
-      _id: req.params.id,
-      company: req.user.company._id,
-    });
-
-    if (!customer) {
-      return res.status(404).json({ message: "Cliente não encontrado" });
-    }
+    const customer = await findCompanyCustomer(req);
+    if (!customer) return customerNotFound(res);
 
     if (name !== undefined) customer.name = name;
     if (email !== undefined) customer.email = email;
@@ -79,27 +84,13 @@ export const updateCustomer = async (req, res) => {
 
 export const assignAgentToCustomer = async (req, res) => {
   try {
-    const { agentId } = req.body;
+    const customer = await findCompanyCustomer(req);
+    if (!customer) return customerNotFound(res);
 
-    const customer = await Customer.findOne({
-      _id: req.params.id,
-      company: req.user.company._id,
-    });
+    const agent = await findCompanyAgent(req);
+    if (!agent) return agentNotFound(res);
 
-    if (!customer) {
-      return res.status(404).json({ message: "Cliente não encontrado" });
-    }
-
-    const agent = await User.findOne({
-      _id: agentId,
-      company: req.user.company._id,
-    });
-
-    if (!agent) {
-      return res.status(404).json({ message: "Agente não encontrado" });
-    }
-
-    if (!agent.customers.includes(customer._id)) {
+    if (!agent.customers.some((id) => id.equals(customer._id))) {
       agent.customers.push(customer._id);
       await agent.save();
     }
@@ -112,21 +103,13 @@ export const assignAgentToCustomer = async (req, res) => {
 
 export const removeAgentFromCustomer = async (req, res) => {
   try {
-    const { agentId } = req.body;
+    const customer = await findCompanyCustomer(req);
+    if (!customer) return customerNotFound(res);
 
-    const agent = await User.findOne({
-      _id: agentId,
-      company: req.user.company._id,
-    });
+    const agent = await findCompanyAgent(req);
+    if (!agent) return agentNotFound(res);
 
-    if (!agent) {
-      return res.status(404).json({ message: "Agente não encontrado" });
-    }
-
-    agent.customers = agent.customers.filter(
-      (c) => c.toString() !== req.params.id,
-    );
-
+    agent.customers = agent.customers.filter((id) => !id.equals(customer._id));
     await agent.save();
 
     res.json({ message: "Agente removido do cliente com sucesso" });

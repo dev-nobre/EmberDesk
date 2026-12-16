@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
+export const PASSWORD_HASH_COST = 12;
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -18,7 +20,7 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: true,
-      minlength: 6,
+      minlength: 10,
     },
     role: {
       type: String,
@@ -40,6 +42,10 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
   },
   {
     timestamps: true,
@@ -48,11 +54,16 @@ const userSchema = new mongoose.Schema(
 
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
-  this.password = await bcrypt.hash(this.password, 10);
+  this.password = await bcrypt.hash(this.password, PASSWORD_HASH_COST);
 });
 
 userSchema.methods.comparePassword = async function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password);
+};
+
+// Bumping tokenVersion invalidates every JWT issued before the change.
+userSchema.methods.revokeSessions = function () {
+  this.tokenVersion += 1;
 };
 
 const User = mongoose.model("User", userSchema);

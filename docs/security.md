@@ -6,8 +6,12 @@ Este documento registra as decisões de segurança, os controles existentes e as
 
 ## Controles existentes
 
-- Senhas com hash bcrypt (custo 10).
-- Autenticação por JWT (7 dias) no cabeçalho `Authorization: Bearer`.
+- Senhas com hash bcrypt (custo 12) e mínimo de 10 caracteres.
+- Autenticação por JWT (7 dias) no cabeçalho `Authorization: Bearer`, com `tokenVersion`: trocar a senha ou desativar o usuário invalida todas as sessões anteriores.
+- `protect` recusa usuário desativado e empresa inativa a cada requisição.
+- Login com tempo de resposta equivalente para e-mail inexistente (comparação contra hash fictício).
+- Cadastro público de empresas controlado por `ALLOW_COMPANY_REGISTRATION` (desligado por padrão) e sem empresa órfã em caso de falha.
+- Matriz de gestão de usuários: super_admin gerencia admins e agentes; admin gerencia só agentes; ninguém desativa a si mesmo.
 - Isolamento multi-tenant por campo `company` filtrado nas consultas, inclusive nas referências: cliente, ativo, responsável e agente informados no corpo precisam pertencer à empresa do usuário.
 - Escopo do agente unificado (`src/utils/scope.js`): o agente só vê clientes vinculados a ele; sem vínculos, recebe listas vazias e 404 por id.
 - Restrição por papel (`super_admin`, `admin`, `agent`) nas rotas administrativas.
@@ -30,7 +34,6 @@ Este documento registra as decisões de segurança, os controles existentes e as
 
 - Sem rate limit nem cabeçalhos de segurança (Helmet).
 - Token de sessão em `localStorage` (exposto a XSS).
-- `POST /auth/register` é público e não atômico.
 - `clientToken` de ativos guardado em texto puro.
 - Testes automatizados ainda cobrem só a base (autenticação, papéis e isolamento simples).
 

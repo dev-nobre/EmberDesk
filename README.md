@@ -26,10 +26,10 @@ The project is in active development. This README describes only what exists tod
 
 **Backend (REST API)**
 
-- Company registration with a `super_admin` account, login and `GET /me` (JWT, 7 days)
+- Company registration with a `super_admin` account (enabled only when `ALLOW_COMPANY_REGISTRATION=true`), login, `GET /me` and password change (JWT, 7 days; changing the password or deactivating a user revokes existing sessions)
 - Roles `super_admin`, `admin` and `agent`, with route-level restrictions
 - Multi-tenant isolation by a `company` field on every document
-- Users: list, create, update and deactivate (admins only)
+- Users: list, create, update and deactivate (super_admin manages admins and agents, admin manages agents, nobody deactivates themselves)
 - Customers: list, read, create, update, link and unlink agents
 - Assets: list, read, create, update and delete; a public token route reserved for a future desktop client
 - Tickets: list with status, priority, customer and pagination filters; create, read, update, rate, comment and delete
@@ -108,11 +108,12 @@ npm ci
 
 Copy `backend/.env.example` to `backend/.env` and fill in your own values. Never commit the `.env` file.
 
-| Variable     | Description                                |
-| ------------ | ------------------------------------------ |
-| `PORT`       | API port (default `5000`)                  |
-| `MONGO_URI`  | MongoDB connection string                  |
-| `JWT_SECRET` | Long random secret used to sign the tokens |
+| Variable                     | Description                                                          |
+| ---------------------------- | -------------------------------------------------------------------- |
+| `PORT`                       | API port (default `5000`)                                            |
+| `MONGO_URI`                  | MongoDB connection string                                            |
+| `JWT_SECRET`                 | Long random secret used to sign the tokens                           |
+| `ALLOW_COMPANY_REGISTRATION` | `true` enables `POST /api/auth/register`; keep `false` in production |
 
 ### Running
 

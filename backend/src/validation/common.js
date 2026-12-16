@@ -27,6 +27,11 @@ export const optionalObjectId = z
   .optional()
   .transform(emptyToNull);
 
+export const password = z
+  .string()
+  .min(10, "A senha precisa ter pelo menos 10 caracteres")
+  .max(128);
+
 export const pagination = {
   page: z.coerce.number().int().min(1).max(10000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),

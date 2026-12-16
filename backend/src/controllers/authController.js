@@ -1,49 +1,66 @@
-import jwt from "jsonwebtoken";
-import User from "../models/User.js";
+import bcrypt from "bcryptjs";
+import User, { PASSWORD_HASH_COST } from "../models/User.js";
 import Company from "../models/Company.js";
+import { generateToken } from "../utils/token.js";
 
-const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
-};
+// Compared against when the e-mail does not exist, so the response time does not reveal registered accounts.
+const DUMMY_HASH = bcrypt.hashSync(
+  "dummy-password-for-timing",
+  PASSWORD_HASH_COST,
+);
+
+const toSlug = (name) =>
+  name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "");
+
+const sessionResponse = (user, company) => ({
+  _id: user._id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  company: { _id: company._id, name: company.name, slug: company.slug },
+  token: generateToken(user),
+});
 
 export const registerCompany = async (req, res) => {
+  if (process.env.ALLOW_COMPANY_REGISTRATION !== "true") {
+    return res.status(403).json({ message: "Cadastro de empresas desativado" });
+  }
+
   try {
     const { companyName, name, email, password } = req.body;
+    const slug = toSlug(companyName);
 
-    const slug = companyName
-      .toLowerCase()
-      .trim()
-      .replace(/\s+/g, "-")
-      .replace(/[^a-z0-9-]/g, "");
-
-    const existingCompany = await Company.findOne({ slug });
-    if (existingCompany) {
+    if (await Company.exists({ slug })) {
       return res.status(400).json({ message: "Empresa já cadastrada" });
     }
 
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
+    if (await User.exists({ email })) {
       return res.status(400).json({ message: "E-mail já cadastrado" });
     }
 
     const company = await Company.create({ name: companyName, slug });
 
-    const user = await User.create({
-      name,
-      email,
-      password,
-      role: "super_admin",
-      company: company._id,
-    });
+    let user;
+    try {
+      user = await User.create({
+        name,
+        email,
+        password,
+        role: "super_admin",
+        company: company._id,
+      });
+    } catch (error) {
+      await company.deleteOne();
+      throw error;
+    }
 
-    res.status(201).json({
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      company: { _id: company._id, name: company.name, slug: company.slug },
-      token: generateToken(user._id),
-    });
+    res.status(201).json(sessionResponse(user, company));
   } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
@@ -58,28 +75,40 @@ export const login = async (req, res) => {
       "name slug active",
     );
 
-    if (!user || !user.company.active) {
+    const isMatch = user
+      ? await user.comparePassword(password)
+      : await bcrypt.compare(password, DUMMY_HASH);
+
+    if (!user || !isMatch || !user.company?.active) {
       return res.status(401).json({ message: "Credenciais inválidas" });
     }
 
-    const isMatch = await user.comparePassword(password);
-    if (!isMatch) {
-      return res.status(401).json({ message: "Credenciais inválidas" });
-    }
-
-    res.json({
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      company: user.company,
-      token: generateToken(user._id),
-    });
+    res.json(sessionResponse(user, user.company));
   } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
 
 export const getMe = async (req, res) => {
-  res.json(req.user);
+  const { _id, name, email, role, company, customers } = req.user;
+  res.json({ _id, name, email, role, company, customers });
+};
+
+export const changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    const user = await User.findById(req.user._id);
+    if (!(await user.comparePassword(currentPassword))) {
+      return res.status(400).json({ message: "Senha atual incorreta" });
+    }
+
+    user.password = newPassword;
+    user.revokeSessions();
+    await user.save();
+
+    res.json(sessionResponse(user, req.user.company));
+  } catch {
+    res.status(500).json({ message: "Erro interno do servidor" });
+  }
 };

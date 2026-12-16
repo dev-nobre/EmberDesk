@@ -1,4 +1,4 @@
-import { z, requiredText } from "./common.js";
+import { z, requiredText, password } from "./common.js";
 
 export const registerSchema = {
   body: z
@@ -9,7 +9,7 @@ export const registerSchema = {
       ),
       name: requiredText(100),
       email: z.email().max(254),
-      password: z.string().min(6).max(128),
+      password,
     })
     .strict(),
 };
@@ -19,6 +19,15 @@ export const loginSchema = {
     .object({
       email: z.email().max(254),
       password: z.string().min(1).max(128),
+    })
+    .strict(),
+};
+
+export const changePasswordSchema = {
+  body: z
+    .object({
+      currentPassword: z.string().min(1).max(128),
+      newPassword: password,
     })
     .strict(),
 };

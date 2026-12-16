@@ -1,29 +1,50 @@
 @import "tailwindcss";
 
-:root {
-  --color-orange-primary: #f97316;
-  --color-orange-hover: #ea580c;
-  --color-bg: #1c2427;
+@theme {
+  --color-canvas: #1c2427;
   --color-surface: #1e2629;
-  --color-text-primary: #f8fafc;
-  --color-text-secondary: #94a3b8;
-  --color-border: #334155;
+  --color-fg: #f8fafc;
+  --color-muted: #94a3b8;
+  --color-line: #334155;
+  --color-brand: #f97316;
+  --color-brand-hover: #ea580c;
+  --color-on-brand: #1c2427;
   --color-success: #22c55e;
   --color-warning: #eab308;
   --color-danger: #ef4444;
+  --color-danger-text: #f87171;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* Legacy names still used by inline styles in pages not migrated yet. */
+:root {
+  --color-bg: var(--color-canvas);
+  --color-text-primary: var(--color-fg);
+  --color-text-secondary: var(--color-muted);
+  --color-border: var(--color-line);
+  --color-orange-primary: var(--color-brand);
+  --color-orange-hover: var(--color-brand-hover);
 }
 
-body {
-  background-color: var(--color-bg);
-  color: var(--color-text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  -webkit-font-smoothing: antialiased;
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-fg antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 ::-webkit-scrollbar {
@@ -31,14 +52,14 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-bg);
+  background: var(--color-canvas);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
+  background: var(--color-line);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-secondary);
+  background: var(--color-muted);
 }

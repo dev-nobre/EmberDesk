@@ -1,20 +1,38 @@
 import User from "../models/User.js";
 
+const manageableRoles = {
+  super_admin: ["admin", "agent"],
+  admin: ["agent"],
+  agent: [],
+};
+
+const canManage = (actor, target) =>
+  !actor._id.equals(target._id) &&
+  manageableRoles[actor.role].includes(target.role);
+
+const publicUser = (user) => ({
+  _id: user._id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  active: user.active,
+  customers: user.customers,
+});
+
+const findCompanyUser = (req) =>
+  User.findOne({ _id: req.params.id, company: req.user.company._id });
+
 export const createUser = async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
 
-    const allowedRoles =
-      req.user.role === "super_admin" ? ["admin", "agent"] : ["agent"];
-
-    if (!allowedRoles.includes(role)) {
+    if (!manageableRoles[req.user.role].includes(role)) {
       return res
         .status(403)
         .json({ message: "Você não pode criar usuários com esse papel" });
     }
 
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
+    if (await User.exists({ email })) {
       return res.status(400).json({ message: "E-mail já cadastrado" });
     }
 
@@ -26,14 +44,7 @@ export const createUser = async (req, res) => {
       company: req.user.company._id,
     });
 
-    res.status(201).json({
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      active: user.active,
-      company: req.user.company,
-    });
+    res.status(201).json(publicUser(user));
   } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
@@ -41,11 +52,11 @@ export const createUser = async (req, res) => {
 
 export const listUsers = async (req, res) => {
   try {
-    const users = await User.find({ company: req.user.company._id })
-      .select("-password")
-      .sort({ createdAt: -1 });
+    const users = await User.find({ company: req.user.company._id }).sort({
+      createdAt: -1,
+    });
 
-    res.json(users);
+    res.json(users.map(publicUser));
   } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
@@ -55,41 +66,29 @@ export const updateUser = async (req, res) => {
   try {
     const { name, role, active } = req.body;
 
-    const target = await User.findOne({
-      _id: req.params.id,
-      company: req.user.company._id,
-    });
-
+    const target = await findCompanyUser(req);
     if (!target) {
       return res.status(404).json({ message: "Usuário não encontrado" });
     }
 
-    if (target.role === "super_admin" && req.user.role !== "super_admin") {
+    if (!canManage(req.user, target)) {
       return res.status(403).json({ message: "Acesso negado" });
     }
 
-    if (name !== undefined) target.name = name;
-    if (active !== undefined) target.active = active;
-    if (role !== undefined) {
-      const allowedRoles =
-        req.user.role === "super_admin" ? ["admin", "agent"] : ["agent"];
-      if (!allowedRoles.includes(role)) {
-        return res
-          .status(403)
-          .json({ message: "Você não pode atribuir esse papel" });
-      }
-      target.role = role;
+    if (role !== undefined && !manageableRoles[req.user.role].includes(role)) {
+      return res
+        .status(403)
+        .json({ message: "Você não pode atribuir esse papel" });
     }
+
+    if (name !== undefined) target.name = name;
+    if (role !== undefined) target.role = role;
+    if (active !== undefined) target.active = active;
+    if (active === false) target.revokeSessions();
 
     await target.save();
 
-    res.json({
-      _id: target._id,
-      name: target.name,
-      email: target.email,
-      role: target.role,
-      active: target.active,
-    });
+    res.json(publicUser(target));
   } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
@@ -97,22 +96,17 @@ export const updateUser = async (req, res) => {
 
 export const deleteUser = async (req, res) => {
   try {
-    const target = await User.findOne({
-      _id: req.params.id,
-      company: req.user.company._id,
-    });
-
+    const target = await findCompanyUser(req);
     if (!target) {
       return res.status(404).json({ message: "Usuário não encontrado" });
     }
 
-    if (target.role === "super_admin") {
-      return res
-        .status(403)
-        .json({ message: "Não é possível remover o super_admin" });
+    if (!canManage(req.user, target)) {
+      return res.status(403).json({ message: "Acesso negado" });
     }
 
     target.active = false;
+    target.revokeSessions();
     await target.save();
 
     res.json({ message: "Usuário desativado com sucesso" });

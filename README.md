@@ -108,12 +108,13 @@ npm ci
 
 Copy `backend/.env.example` to `backend/.env` and fill in your own values. Never commit the `.env` file.
 
-| Variable                     | Description                                                          |
-| ---------------------------- | -------------------------------------------------------------------- |
-| `PORT`                       | API port (default `5000`)                                            |
-| `MONGO_URI`                  | MongoDB connection string                                            |
-| `JWT_SECRET`                 | Long random secret used to sign the tokens                           |
-| `ALLOW_COMPANY_REGISTRATION` | `true` enables `POST /api/auth/register`; keep `false` in production |
+| Variable                     | Description                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------ |
+| `PORT`                       | API port (default `5000`)                                                            |
+| `MONGO_URI`                  | MongoDB connection string                                                            |
+| `JWT_SECRET`                 | Long random secret used to sign the tokens                                           |
+| `ALLOW_COMPANY_REGISTRATION` | `true` enables `POST /api/auth/register`; keep `false` in production                 |
+| `TRUST_PROXY`                | Number of reverse proxies in front of the API (`0` locally, `1` behind a host proxy) |
 
 ### Running
 

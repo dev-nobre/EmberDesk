@@ -7,6 +7,7 @@ import {
 } from "../controllers/authController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { validate } from "../middleware/validate.js";
+import { loginLimiter, registerLimiter } from "../middleware/rateLimits.js";
 import {
   registerSchema,
   loginSchema,
@@ -15,8 +16,13 @@ import {
 
 const router = express.Router();
 
-router.post("/register", validate(registerSchema), registerCompany);
-router.post("/login", validate(loginSchema), login);
+router.post(
+  "/register",
+  registerLimiter,
+  validate(registerSchema),
+  registerCompany,
+);
+router.post("/login", loginLimiter, validate(loginSchema), login);
 router.get("/me", protect, getMe);
 router.patch(
   "/password",

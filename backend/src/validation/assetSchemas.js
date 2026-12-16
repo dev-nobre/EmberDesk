@@ -76,6 +76,22 @@ export const listAssetsSchema = {
     .strict(),
 };
 
+const deviceText = (max) => z.string().trim().max(max);
+
+// Fields a desktop client may report; anything else is rejected.
+const deviceSpecsSchema = z
+  .object({
+    hostname: deviceText(100),
+    osUser: deviceText(100),
+    os: deviceText(100),
+    cpu: deviceText(150),
+    ram: deviceText(30),
+    ramUsagePercent: z.number().min(0).max(100),
+    cpuTemperatureC: z.number().min(-50).max(150),
+  })
+  .partial()
+  .strict();
+
 export const updateByTokenSchema = {
   params: z
     .object({
@@ -84,9 +100,8 @@ export const updateByTokenSchema = {
     .strict(),
   body: z
     .object({
-      assignedTo: optionalText(100),
       macAddress,
-      specs: specsSchema.optional(),
+      specs: deviceSpecsSchema.optional(),
     })
     .strict(),
 };

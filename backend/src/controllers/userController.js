@@ -34,7 +34,7 @@ export const createUser = async (req, res) => {
       active: user.active,
       company: req.user.company,
     });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -46,7 +46,7 @@ export const listUsers = async (req, res) => {
       .sort({ createdAt: -1 });
 
     res.json(users);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -90,7 +90,7 @@ export const updateUser = async (req, res) => {
       role: target.role,
       active: target.active,
     });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -116,7 +116,7 @@ export const deleteUser = async (req, res) => {
     await target.save();
 
     res.json({ message: "Usuário desativado com sucesso" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };

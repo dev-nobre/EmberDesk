@@ -19,7 +19,7 @@ export const protect = async (req, res, next) => {
     }
 
     next();
-  } catch (error) {
+  } catch {
     res.status(401).json({ message: "Não autorizado, token inválido" });
   }
 };

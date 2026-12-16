@@ -1,0 +1,14 @@
+{
+  "name": "emberdesk",
+  "private": true,
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}

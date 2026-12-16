@@ -13,7 +13,7 @@ export const createCustomer = async (req, res) => {
     });
 
     res.status(201).json(customer);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -29,7 +29,7 @@ export const listCustomers = async (req, res) => {
     const customers = await Customer.find(filter).sort({ createdAt: -1 });
 
     res.json(customers);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -46,7 +46,7 @@ export const getCustomer = async (req, res) => {
     }
 
     res.json(customer);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -72,7 +72,7 @@ export const updateCustomer = async (req, res) => {
     await customer.save();
 
     res.json(customer);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -105,7 +105,7 @@ export const assignAgentToCustomer = async (req, res) => {
     }
 
     res.json({ message: "Agente vinculado ao cliente com sucesso" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -130,7 +130,7 @@ export const removeAgentFromCustomer = async (req, res) => {
     await agent.save();
 
     res.json({ message: "Agente removido do cliente com sucesso" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };

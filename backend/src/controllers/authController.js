@@ -44,7 +44,7 @@ export const registerCompany = async (req, res) => {
       company: { _id: company._id, name: company.name, slug: company.slug },
       token: generateToken(user._id),
     });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };
@@ -75,7 +75,7 @@ export const login = async (req, res) => {
       company: user.company,
       token: generateToken(user._id),
     });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
 };

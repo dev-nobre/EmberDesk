@@ -17,7 +17,11 @@ Este documento registra as decisões de segurança, os controles existentes e as
 - Restrição por papel (`super_admin`, `admin`, `agent`) nas rotas administrativas.
 - Validação com Zod de body, query e params em todas as rotas: campos desconhecidos são recusados, ObjectIds e tipos são verificados (bloqueia operadores como `$ne` vindos do cliente) e erros retornam 400 em formato padronizado (`message` e `errors[]`).
 - Corpo JSON limitado a 100 KB (413 acima disso); JSON malformado retorna 400.
-- Handler central de erros: respostas 500 genéricas, sem stack; o log registra só nome e mensagem do erro, nunca o corpo da requisição.
+- Handler central de erros: respostas 500 genéricas, sem stack.
+- Cabeçalhos de segurança com Helmet (CSP padrão, `nosniff`, HSTS, sem `X-Powered-By`).
+- Rate limit por IP: API em geral (300 req/15 min), login (10 falhas/15 min), cadastro de empresa (10/hora) e rota pública do token de ativo (60 req/15 min, corpo até 10 KB). Contadores em memória: reiniciam com o processo e não são compartilhados entre instâncias.
+- `trust proxy` configurável por `TRUST_PROXY`, para o rate limit enxergar o IP real atrás do proxy da hospedagem.
+- Log estruturado em JSON (método, caminho, status e duração). O caminho é saneado (sem query string; ids e tokens viram `:id`); o corpo da requisição, IPs, senhas e tokens nunca são registrados. Erros registram só nome e código, porque mensagens podem conter dados (ex.: chave duplicada com e-mail).
 - `.env` ignorado pelo Git; `backend/.env.example` sem valores reais.
 - Versões de dependências fixadas (`save-exact`).
 
@@ -32,7 +36,6 @@ Este documento registra as decisões de segurança, os controles existentes e as
 
 ## Limitações conhecidas
 
-- Sem rate limit nem cabeçalhos de segurança (Helmet).
 - Token de sessão em `localStorage` (exposto a XSS).
 - `clientToken` de ativos guardado em texto puro.
 - Testes automatizados ainda cobrem só a base (autenticação, papéis e isolamento simples).

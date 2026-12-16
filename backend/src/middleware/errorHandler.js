@@ -1,3 +1,5 @@
+import { logger } from "../utils/logger.js";
+
 export const notFound = (req, res) => {
   res.status(404).json({ message: "Rota não encontrada" });
 };
@@ -13,6 +15,7 @@ export const errorHandler = (err, req, res, _next) => {
       .json({ message: "Corpo da requisição muito grande" });
   }
 
-  console.error(`[error] ${err.name}: ${err.message}`);
+  // Error messages may contain user data (e.g. duplicate key values), so only the name and code are logged.
+  logger.error({ error: err.name, code: err.code });
   res.status(500).json({ message: "Erro interno do servidor" });
 };

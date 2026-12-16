@@ -9,6 +9,7 @@ import {
 } from "../controllers/assetController.js";
 import { protect, restrictTo } from "../middleware/authMiddleware.js";
 import { validate } from "../middleware/validate.js";
+import { clientTokenLimiter } from "../middleware/rateLimits.js";
 import {
   createAssetSchema,
   updateAssetSchema,
@@ -22,6 +23,7 @@ const adminOnly = restrictTo("super_admin", "admin");
 
 router.patch(
   "/token/:clientToken",
+  clientTokenLimiter,
   validate(updateByTokenSchema),
   updateAssetByToken,
 );

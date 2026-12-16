@@ -1,5 +1,7 @@
 import Asset from "../models/Asset.js";
+import Customer from "../models/Customer.js";
 import crypto from "crypto";
+import { scopedFilter } from "../utils/scope.js";
 
 export const createAsset = async (req, res) => {
   try {
@@ -13,6 +15,14 @@ export const createAsset = async (req, res) => {
       macAddress,
       specs,
     } = req.body;
+
+    const customerExists = await Customer.exists({
+      _id: customer,
+      company: req.user.company._id,
+    });
+    if (!customerExists) {
+      return res.status(404).json({ message: "Cliente não encontrado" });
+    }
 
     const clientToken = crypto.randomBytes(32).toString("hex");
 
@@ -41,13 +51,7 @@ export const listAssets = async (req, res) => {
   try {
     const { customer, type, status } = req.query;
 
-    const filter = { company: req.user.company._id };
-
-    if (req.user.role === "agent" && req.user.customers.length > 0) {
-      filter.customer = { $in: req.user.customers };
-    }
-
-    if (customer) filter.customer = customer;
+    const filter = scopedFilter(req.user, "customer", customer);
     if (type) filter.type = type;
     if (status) filter.status = status;
 
@@ -65,7 +69,7 @@ export const getAsset = async (req, res) => {
   try {
     const asset = await Asset.findOne({
       _id: req.params.id,
-      company: req.user.company._id,
+      ...scopedFilter(req.user),
     }).populate("customer", "name email");
 
     if (!asset) {

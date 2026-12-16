@@ -6,7 +6,8 @@
     "dev": "node --watch server.js",
     "start": "node server.js",
     "lint": "eslint .",
-    "test": "node --test --import ./test/setup.js \"test/**/*.test.js\""
+    "test": "node --test --import ./test/setup.js \"test/**/*.test.js\"",
+    "seed": "node scripts/seed.js"
   },
   "dependencies": {
     "bcryptjs": "3.0.3",

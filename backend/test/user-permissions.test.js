@@ -1,13 +1,11 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { startDatabase, clearDatabase, stopDatabase } from "./helpers/db.js";
-import { api, registerCompany, createUser } from "./helpers/factory.js";
+import { api, registerCompany, createUser, auth } from "./helpers/factory.js";
 
 before(startDatabase);
 beforeEach(clearDatabase);
 after(stopDatabase);
-
-const auth = (token) => ({ Authorization: `Bearer ${token}` });
 
 const setupTeam = async () => {
   const owner = await registerCompany("Alpha");

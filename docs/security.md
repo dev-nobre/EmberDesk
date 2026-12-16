@@ -7,7 +7,7 @@ Este documento registra as decisões de segurança, os controles existentes e as
 ## Controles existentes
 
 - Senhas com hash bcrypt (custo 12) e mínimo de 10 caracteres.
-- Autenticação por JWT (7 dias) no cabeçalho `Authorization: Bearer`, com `tokenVersion`: trocar a senha ou desativar o usuário invalida todas as sessões anteriores.
+- Sessão por JWT (7 dias) em cookie `emberdesk_session` com `HttpOnly`, `SameSite=Lax` e `Secure` em produção; sem token em `localStorage`. Logout limpa o cookie. JWT com `tokenVersion`: trocar a senha ou desativar o usuário invalida todas as sessões anteriores.
 - `protect` recusa usuário desativado e empresa inativa a cada requisição.
 - Login com tempo de resposta equivalente para e-mail inexistente (comparação contra hash fictício).
 - Cadastro público de empresas controlado por `ALLOW_COMPANY_REGISTRATION` (desligado por padrão) e sem empresa órfã em caso de falha.
@@ -18,6 +18,7 @@ Este documento registra as decisões de segurança, os controles existentes e as
 - Validação com Zod de body, query e params em todas as rotas: campos desconhecidos são recusados, ObjectIds e tipos são verificados (bloqueia operadores como `$ne` vindos do cliente) e erros retornam 400 em formato padronizado (`message` e `errors[]`).
 - Corpo JSON limitado a 100 KB (413 acima disso); JSON malformado retorna 400.
 - Handler central de erros: respostas 500 genéricas, sem stack.
+- Proteção CSRF: requisições que alteram dados exigem o cabeçalho `X-Requested-With: EmberDesk` (um site de terceiros não consegue enviá-lo sem preflight de CORS, que só passa para origens permitidas) e, quando há `Origin`, ela precisa estar em `CORS_ORIGINS`. A rota pública do token de ativo fica fora dessa regra porque não usa cookie.
 - Cabeçalhos de segurança com Helmet (CSP padrão, `nosniff`, HSTS, sem `X-Powered-By`).
 - Rate limit por IP: API em geral (300 req/15 min), login (10 falhas/15 min), cadastro de empresa (10/hora) e rota pública do token de ativo (60 req/15 min, corpo até 10 KB). Contadores em memória: reiniciam com o processo e não são compartilhados entre instâncias.
 - Token do App Client por ativo: 256 bits aleatórios, exibido uma única vez (na criação ou ao regenerar), guardado só como hash SHA-256 (`select: false`, índice único). A rota pública aceita apenas campos conhecidos de especificação, com tipos e tamanhos limitados.
@@ -37,7 +38,6 @@ Este documento registra as decisões de segurança, os controles existentes e as
 
 ## Limitações conhecidas
 
-- Token de sessão em `localStorage` (exposto a XSS).
 - Testes automatizados ainda cobrem só a base (autenticação, papéis e isolamento simples).
 
 ## Plano de resposta a incidentes (rascunho)

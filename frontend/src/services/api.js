@@ -1,24 +1,18 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:5000/api",
-});
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("emberdesk_token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
+  baseURL: "/api",
+  withCredentials: true,
+  headers: { "X-Requested-With": "EmberDesk" },
 });
 
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem("emberdesk_token");
-      localStorage.removeItem("emberdesk_user");
-      window.location.href = "/login";
+    const isSessionCheck = error.config?.url === "/auth/me";
+    const onLoginPage = window.location.pathname === "/login";
+    if (error.response?.status === 401 && !isSessionCheck && !onLoginPage) {
+      window.location.assign("/login");
     }
     return Promise.reject(error);
   },

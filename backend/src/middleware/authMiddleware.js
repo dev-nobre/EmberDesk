@@ -1,20 +1,19 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import { readSessionToken } from "../utils/session.js";
 
 const unauthorized = (res, message = "Não autorizado") =>
   res.status(401).json({ message });
 
 export const protect = async (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return unauthorized(res, "Não autorizado, token ausente");
-  }
+  const token = readSessionToken(req);
+  if (!token) return unauthorized(res, "Não autorizado, sessão ausente");
 
   let decoded;
   try {
-    decoded = jwt.verify(authHeader.split(" ")[1], process.env.JWT_SECRET);
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
   } catch {
-    return unauthorized(res, "Não autorizado, token inválido");
+    return unauthorized(res, "Não autorizado, sessão inválida");
   }
 
   try {
@@ -30,6 +29,7 @@ export const protect = async (req, res, next) => {
     if (!sessionIsValid) return unauthorized(res, "Sessão inválida");
 
     req.user = user;
+    req.sessionRemember = decoded.r === true;
     next();
   } catch (error) {
     next(error);

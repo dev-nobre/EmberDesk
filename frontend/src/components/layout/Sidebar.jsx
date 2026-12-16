@@ -9,9 +9,7 @@ import {
   Monitor,
   Bell,
   Settings,
-  Zap,
   LogOut,
-  ChevronLeft,
 } from "lucide-react";
 
 const navItems = [
@@ -30,8 +28,8 @@ export default function Sidebar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate("/login");
   };
 
@@ -118,61 +116,6 @@ export default function Sidebar() {
           gap: "8px",
         }}
       >
-        <div
-          style={{
-            padding: "12px",
-            borderRadius: "8px",
-            backgroundColor: "rgba(249,115,22,0.08)",
-            border: "1px solid rgba(249,115,22,0.15)",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              marginBottom: "4px",
-            }}
-          >
-            <Zap size={14} color="var(--color-orange-primary)" />
-            <span
-              style={{
-                fontSize: "13px",
-                fontWeight: "600",
-                color: "var(--color-text-primary)",
-              }}
-            >
-              Need help?
-            </span>
-          </div>
-          <p
-            style={{
-              fontSize: "12px",
-              color: "var(--color-text-secondary)",
-              lineHeight: "1.4",
-            }}
-          >
-            Access guides and get support from our team.
-          </p>
-          <button
-            style={{
-              marginTop: "8px",
-              fontSize: "12px",
-              color: "var(--color-orange-primary)",
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              padding: 0,
-              display: "flex",
-              alignItems: "center",
-              gap: "4px",
-            }}
-          >
-            Visit Help Center{" "}
-            <ChevronLeft size={12} style={{ transform: "rotate(180deg)" }} />
-          </button>
-        </div>
-
         <button
           onClick={handleLogout}
           style={{

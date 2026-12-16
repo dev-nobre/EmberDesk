@@ -1,16 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-import {
-  Mail,
-  Lock,
-  Eye,
-  EyeOff,
-  Zap,
-  Users,
-  BarChart2,
-  Shield,
-} from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, Zap, Users, BarChart2 } from "lucide-react";
 
 const features = [
   {
@@ -34,6 +25,7 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
@@ -44,7 +36,7 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      await login(email, password);
+      await login(email, password, remember);
       navigate("/dashboard");
     } catch {
       setError("E-mail ou senha inválidos");
@@ -430,6 +422,8 @@ export default function Login() {
                 >
                   <input
                     type="checkbox"
+                    checked={remember}
+                    onChange={(e) => setRemember(e.target.checked)}
                     style={{ accentColor: "var(--color-orange-primary)" }}
                   />
                   <span
@@ -441,19 +435,6 @@ export default function Login() {
                     Remember me
                   </span>
                 </label>
-                <button
-                  type="button"
-                  style={{
-                    fontSize: "13px",
-                    color: "var(--color-orange-primary)",
-                    background: "none",
-                    border: "none",
-                    cursor: "pointer",
-                    padding: 0,
-                  }}
-                >
-                  Forgot password?
-                </button>
               </div>
 
               <button
@@ -486,63 +467,6 @@ export default function Login() {
               >
                 {loading ? "Signing in..." : "Sign in"}
               </button>
-
-              <div
-                style={{ display: "flex", alignItems: "center", gap: "12px" }}
-              >
-                <div
-                  style={{
-                    flex: 1,
-                    height: "1px",
-                    backgroundColor: "var(--color-border)",
-                  }}
-                />
-                <span
-                  style={{
-                    fontSize: "12px",
-                    color: "var(--color-text-secondary)",
-                  }}
-                >
-                  or
-                </span>
-                <div
-                  style={{
-                    flex: 1,
-                    height: "1px",
-                    backgroundColor: "var(--color-border)",
-                  }}
-                />
-              </div>
-
-              <button
-                type="button"
-                style={{
-                  width: "100%",
-                  padding: "11px",
-                  borderRadius: "8px",
-                  border: "1px solid var(--color-border)",
-                  backgroundColor: "transparent",
-                  color: "var(--color-text-primary)",
-                  fontSize: "14px",
-                  fontWeight: "500",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px",
-                  transition: "border-color 0.15s",
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.borderColor =
-                    "var(--color-text-secondary)")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.borderColor = "var(--color-border)")
-                }
-              >
-                <Shield size={14} />
-                Sign in with SSO
-              </button>
             </form>
 
             <p
@@ -553,19 +477,7 @@ export default function Login() {
                 marginTop: "24px",
               }}
             >
-              New to EmberDesk?{" "}
-              <button
-                style={{
-                  color: "var(--color-orange-primary)",
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  fontSize: "13px",
-                  padding: 0,
-                }}
-              >
-                Contact your administrator
-              </button>
+              New to EmberDesk? Ask your administrator for access.
             </p>
           </div>
         </div>

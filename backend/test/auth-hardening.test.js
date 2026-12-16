@@ -2,15 +2,19 @@ import { test, before, after, beforeEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import jwt from "jsonwebtoken";
 import { startDatabase, clearDatabase, stopDatabase } from "./helpers/db.js";
-import { api, registerCompany, createUser } from "./helpers/factory.js";
+import {
+  api,
+  registerCompany,
+  createUser,
+  auth,
+  sessionCookie,
+} from "./helpers/factory.js";
 import User from "../src/models/User.js";
 import Company from "../src/models/Company.js";
 
 before(startDatabase);
 beforeEach(clearDatabase);
 after(stopDatabase);
-
-const auth = (token) => ({ Authorization: `Bearer ${token}` });
 
 test("company registration can be disabled", async () => {
   process.env.ALLOW_COMPANY_REGISTRATION = "false";
@@ -82,7 +86,7 @@ test("changing the password revokes older sessions", async () => {
 
   const newSession = await api()
     .get("/api/auth/me")
-    .set(auth(changed.body.token));
+    .set(auth(sessionCookie(changed)));
   assert.equal(newSession.status, 200);
 
   const login = await api()
@@ -111,7 +115,9 @@ test("tokens without a session version are rejected", async () => {
   const { user } = await registerCompany("Alpha");
   const legacy = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
 
-  const res = await api().get("/api/auth/me").set(auth(legacy));
+  const res = await api()
+    .get("/api/auth/me")
+    .set(auth(`emberdesk_session=${legacy}`));
   assert.equal(res.status, 401);
 });
 

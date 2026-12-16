@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import User, { PASSWORD_HASH_COST } from "../models/User.js";
 import Company from "../models/Company.js";
-import { generateToken } from "../utils/token.js";
+import { startSession, endSession } from "../utils/session.js";
 
 // Compared against when the e-mail does not exist, so the response time does not reveal registered accounts.
 const DUMMY_HASH = bcrypt.hashSync(
@@ -18,13 +18,12 @@ const toSlug = (name) =>
     .replace(/\s+/g, "-")
     .replace(/[^a-z0-9-]/g, "");
 
-const sessionResponse = (user, company) => ({
+const profile = (user, company) => ({
   _id: user._id,
   name: user.name,
   email: user.email,
   role: user.role,
   company: { _id: company._id, name: company.name, slug: company.slug },
-  token: generateToken(user),
 });
 
 export const registerCompany = async (req, res) => {
@@ -60,7 +59,8 @@ export const registerCompany = async (req, res) => {
       throw error;
     }
 
-    res.status(201).json(sessionResponse(user, company));
+    startSession(res, user, false);
+    res.status(201).json(profile(user, company));
   } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
@@ -68,7 +68,7 @@ export const registerCompany = async (req, res) => {
 
 export const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, remember } = req.body;
 
     const user = await User.findOne({ email, active: true }).populate(
       "company",
@@ -83,7 +83,8 @@ export const login = async (req, res) => {
       return res.status(401).json({ message: "Credenciais inválidas" });
     }
 
-    res.json(sessionResponse(user, user.company));
+    startSession(res, user, remember === true);
+    res.json(profile(user, user.company));
   } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
@@ -107,8 +108,14 @@ export const changePassword = async (req, res) => {
     user.revokeSessions();
     await user.save();
 
-    res.json(sessionResponse(user, req.user.company));
+    startSession(res, user, req.sessionRemember);
+    res.json(profile(user, req.user.company));
   } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
+};
+
+export const logout = (req, res) => {
+  endSession(res);
+  res.json({ message: "Sessão encerrada" });
 };

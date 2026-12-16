@@ -6,7 +6,8 @@ let server;
 
 export const startDatabase = async () => {
   server = await MongoMemoryServer.create();
-  await mongoose.connect(server.getUri());
+  process.env.TEST_MONGO_URI = server.getUri();
+  await mongoose.connect(process.env.TEST_MONGO_URI);
 };
 
 export const clearDatabase = async () => {

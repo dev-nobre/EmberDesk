@@ -105,7 +105,7 @@ npm ci
 
 ### Environment
 
-Copy `backend/.env.example` to `backend/.env` and fill in your own values. Never commit the `.env` file.
+Copy `backend/.env.example` to `backend/.env` and fill in your own values. Never commit the `.env` file. The API validates the variables at start-up and exits with the names of the invalid ones (values are never printed).
 
 | Variable                     | Description                                                                          |
 | ---------------------------- | ------------------------------------------------------------------------------------ |
@@ -114,6 +114,15 @@ Copy `backend/.env.example` to `backend/.env` and fill in your own values. Never
 | `JWT_SECRET`                 | Long random secret used to sign the tokens                                           |
 | `ALLOW_COMPANY_REGISTRATION` | `true` enables `POST /api/auth/register`; keep `false` in production                 |
 | `TRUST_PROXY`                | Number of reverse proxies in front of the API (`0` locally, `1` behind a host proxy) |
+
+### Seed
+
+After filling the `SEED_*` variables, create the demo company and its `super_admin`. Running it again does not duplicate anything and never resets the password.
+
+```bash
+# backend/
+npm run seed
+```
 
 ### Running
 
@@ -126,21 +135,22 @@ npm run dev
 ```
 
 - Frontend: `http://localhost:5173` (open this one; Vite proxies `/api` to the API, so the session cookie stays on the same origin)
-- API: `http://localhost:5000` (health check at `/health`)
+- API: `http://localhost:5000` (health check at `/api/health`, which also pings the database)
 
 ### Scripts
 
-| Folder      | Script                 | Description                           |
-| ----------- | ---------------------- | ------------------------------------- |
-| root        | `npm run format`       | Format the repository with Prettier   |
-| root        | `npm run format:check` | Check formatting                      |
-| `backend/`  | `npm run dev`          | Start the API with `node --watch`     |
-| `backend/`  | `npm start`            | Start the API                         |
-| `backend/`  | `npm run lint`         | Lint the backend                      |
-| `backend/`  | `npm test`             | Run the API tests (in-memory MongoDB) |
-| `frontend/` | `npm run dev`          | Start the Vite dev server             |
-| `frontend/` | `npm run build`        | Production build                      |
-| `frontend/` | `npm run lint`         | Lint the frontend                     |
+| Folder      | Script                 | Description                                            |
+| ----------- | ---------------------- | ------------------------------------------------------ |
+| root        | `npm run format`       | Format the repository with Prettier                    |
+| root        | `npm run format:check` | Check formatting                                       |
+| `backend/`  | `npm run dev`          | Start the API with `node --watch`                      |
+| `backend/`  | `npm start`            | Start the API                                          |
+| `backend/`  | `npm run lint`         | Lint the backend                                       |
+| `backend/`  | `npm test`             | Run the API tests (in-memory MongoDB)                  |
+| `backend/`  | `npm run seed`         | Create the demo company and `super_admin` (idempotent) |
+| `frontend/` | `npm run dev`          | Start the Vite dev server                              |
+| `frontend/` | `npm run build`        | Production build                                       |
+| `frontend/` | `npm run lint`         | Lint the frontend                                      |
 
 ---
 

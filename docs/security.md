@@ -24,7 +24,9 @@ Este documento registra as decisões de segurança, os controles existentes e as
 - Token do App Client por ativo: 256 bits aleatórios, exibido uma única vez (na criação ou ao regenerar), guardado só como hash SHA-256 (`select: false`, índice único). A rota pública aceita apenas campos conhecidos de especificação, com tipos e tamanhos limitados.
 - `trust proxy` configurável por `TRUST_PROXY`, para o rate limit enxergar o IP real atrás do proxy da hospedagem.
 - Log estruturado em JSON (método, caminho, status e duração). O caminho é saneado (sem query string; ids e tokens viram `:id`); o corpo da requisição, IPs, senhas e tokens nunca são registrados. Erros registram só nome e código, porque mensagens podem conter dados (ex.: chave duplicada com e-mail).
-- `.env` ignorado pelo Git; `backend/.env.example` sem valores reais.
+- `.env` ignorado pelo Git; `backend/.env.example` sem valores reais. As variáveis são validadas no boot (`JWT_SECRET` com pelo menos 32 caracteres, sem placeholders); a mensagem de erro cita só o nome da variável.
+- Usuário do banco com papel `readWrite` restrito ao banco `emberdesk` (sem acesso a outros bancos do cluster).
+- `GET /api/health` faz ping no banco e responde apenas `ok` ou `unavailable`.
 - Versões de dependências fixadas (`save-exact`).
 
 ## Histórico de incidentes
@@ -33,7 +35,7 @@ Este documento registra as decisões de segurança, os controles existentes e as
 
 - O arquivo `backend/.env` (URI do MongoDB e `JWT_SECRET` de desenvolvimento) foi commitado duas vezes em um repositório público.
 - Contenção: histórico reescrito para remover `backend/.env` e `backend/node_modules` de todos os commits.
-- Os segredos devem ser considerados comprometidos, pois a reescrita não desfaz a exposição anterior. Ação pendente: trocar a senha do usuário do Atlas (criando um usuário só com `readWrite` no banco do app) e gerar um novo `JWT_SECRET`.
+- Os segredos expostos foram considerados comprometidos, pois a reescrita não desfaz a exposição anterior. O cluster antigo foi removido; um cluster novo foi criado com um usuário só com `readWrite` no banco `emberdesk`, e um novo `JWT_SECRET` foi gerado, ambos apenas no `.env` local.
 - Dados afetados: apenas dados de teste.
 
 ## Limitações conhecidas

@@ -5,6 +5,7 @@ import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import ticketRoutes from "./routes/ticketRoutes.js";
 import customerRoutes from "./routes/customerRoutes.js";
+import healthRoutes from "./routes/healthRoutes.js";
 import assetRoutes, { assetTokenRoutes } from "./routes/assetRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 import { requestLogger } from "./middleware/requestLogger.js";
@@ -22,11 +23,8 @@ app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use("/api/assets/token", express.json({ limit: "10kb" }));
 app.use(express.json({ limit: "100kb" }));
 
-app.get("/health", (req, res) => {
-  res.json({ status: "EmberDesk API rodando" });
-});
-
 app.use("/api", apiLimiter);
+app.use("/api/health", healthRoutes);
 app.use("/api/assets/token", assetTokenRoutes);
 app.use("/api", csrfProtection);
 app.use("/api/auth", authRoutes);

@@ -10,7 +10,9 @@ Este documento registra as decisões de segurança, os controles existentes e as
 - Autenticação por JWT (7 dias) no cabeçalho `Authorization: Bearer`.
 - Isolamento multi-tenant por campo `company` filtrado nas consultas.
 - Restrição por papel (`super_admin`, `admin`, `agent`) nas rotas administrativas.
-- Respostas de erro 500 genéricas, sem stack.
+- Validação com Zod de body, query e params em todas as rotas: campos desconhecidos são recusados, ObjectIds e tipos são verificados (bloqueia operadores como `$ne` vindos do cliente) e erros retornam 400 em formato padronizado (`message` e `errors[]`).
+- Corpo JSON limitado a 100 KB (413 acima disso); JSON malformado retorna 400.
+- Handler central de erros: respostas 500 genéricas, sem stack; o log registra só nome e mensagem do erro, nunca o corpo da requisição.
 - `.env` ignorado pelo Git; `backend/.env.example` sem valores reais.
 - Versões de dependências fixadas (`save-exact`).
 
@@ -25,7 +27,7 @@ Este documento registra as decisões de segurança, os controles existentes e as
 
 ## Limitações conhecidas
 
-- Sem validação de entrada, rate limit ou cabeçalhos de segurança (Helmet).
+- Sem rate limit nem cabeçalhos de segurança (Helmet).
 - Token de sessão em `localStorage` (exposto a XSS).
 - `POST /auth/register` é público e não atômico.
 - Escopo do agente incompleto em algumas rotas e referências cruzadas entre empresas não validadas (ver plano de endurecimento).

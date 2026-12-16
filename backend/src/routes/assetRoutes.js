@@ -8,17 +8,30 @@ import {
   deleteAsset,
 } from "../controllers/assetController.js";
 import { protect, restrictTo } from "../middleware/authMiddleware.js";
+import { validate } from "../middleware/validate.js";
+import {
+  createAssetSchema,
+  updateAssetSchema,
+  assetIdSchema,
+  listAssetsSchema,
+  updateByTokenSchema,
+} from "../validation/assetSchemas.js";
 
 const router = express.Router();
+const adminOnly = restrictTo("super_admin", "admin");
 
-router.patch("/token/:clientToken", updateAssetByToken);
+router.patch(
+  "/token/:clientToken",
+  validate(updateByTokenSchema),
+  updateAssetByToken,
+);
 
 router.use(protect);
 
-router.get("/", listAssets);
-router.get("/:id", getAsset);
-router.post("/", restrictTo("super_admin", "admin"), createAsset);
-router.patch("/:id", restrictTo("super_admin", "admin"), updateAsset);
-router.delete("/:id", restrictTo("super_admin", "admin"), deleteAsset);
+router.get("/", validate(listAssetsSchema), listAssets);
+router.get("/:id", validate(assetIdSchema), getAsset);
+router.post("/", adminOnly, validate(createAssetSchema), createAsset);
+router.patch("/:id", adminOnly, validate(updateAssetSchema), updateAsset);
+router.delete("/:id", adminOnly, validate(assetIdSchema), deleteAsset);
 
 export default router;

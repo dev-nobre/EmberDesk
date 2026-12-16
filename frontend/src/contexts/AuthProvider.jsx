@@ -1,37 +1,51 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AuthContext } from "./AuthContext.js";
 import api from "../services/api";
 
-const getStoredUser = () => {
-  try {
-    const stored = localStorage.getItem("emberdesk_user");
-    const token = localStorage.getItem("emberdesk_token");
-    if (stored && token) return JSON.parse(stored);
-  } catch {
-    return null;
-  }
-  return null;
-};
+const legacyStorageKeys = ["emberdesk_token", "emberdesk_user"];
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(getStoredUser);
+  const [user, setUser] = useState(undefined);
 
-  const login = async (email, password) => {
-    const { data } = await api.post("/auth/login", { email, password });
-    localStorage.setItem("emberdesk_token", data.token);
-    localStorage.setItem("emberdesk_user", JSON.stringify(data));
+  useEffect(() => {
+    legacyStorageKeys.forEach((key) => localStorage.removeItem(key));
+
+    let cancelled = false;
+    api
+      .get("/auth/me")
+      .then(({ data }) => {
+        if (!cancelled) setUser(data);
+      })
+      .catch(() => {
+        if (!cancelled) setUser(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const login = async (email, password, remember) => {
+    const { data } = await api.post("/auth/login", {
+      email,
+      password,
+      remember,
+    });
     setUser(data);
     return data;
   };
 
-  const logout = () => {
-    localStorage.removeItem("emberdesk_token");
-    localStorage.removeItem("emberdesk_user");
-    setUser(null);
+  const logout = async () => {
+    try {
+      await api.post("/auth/logout");
+    } finally {
+      setUser(null);
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading: user === undefined, login, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

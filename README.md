@@ -8,17 +8,7 @@
 
 # 🔥 EmberDesk
 
-**A modern SaaS helpdesk and ticketing system built for IT support teams.**
-
-EmberDesk is a full-stack, multi-tenant platform that centralizes IT support operations — from ticket management and asset tracking to team collaboration and client portal integration.
-
-<br/>
-
-[![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev)
-[![Node.js](https://img.shields.io/badge/Node.js-43853D?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
-[![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=flat-square&logo=mongodb&logoColor=white)](https://mongodb.com)
-[![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
+**A multi-tenant helpdesk and ticketing system for IT support companies.**
 
 </div>
 
@@ -26,67 +16,50 @@ EmberDesk is a full-stack, multi-tenant platform that centralizes IT support ope
 
 ## Overview
 
-EmberDesk is designed for IT companies that manage support for multiple clients. It provides a centralized environment where teams can open, track, respond to, and resolve tickets — all organized by client, branch, and category.
+EmberDesk is being built for IT companies that provide support to several clients. Each IT company (tenant) has its own isolated workspace with a `super_admin`, admins and agents. Tickets and assets belong to a client, and an agent linked to specific clients only sees their data.
 
-The system supports a hierarchical multi-tenant model: one IT company can serve multiple clients, each with their own branches, agents, assets, and ticket history. Everything is isolated per company, with granular role-based access control.
+The project is in active development. This README describes only what exists today; planned work is listed in the [roadmap](#roadmap).
 
 ---
 
-## Features
+## What works today
 
-**Ticket Management**
+**Backend (REST API)**
 
-- Open, assign, respond to, and resolve tickets
-- Priority levels: Low, Medium, High, Critical
-- Hierarchical categories with default priority suggestions
-- Full comment thread per ticket
-- Customer satisfaction rating after resolution
-- Full-text search across title, description, and requester
+- Company registration with a `super_admin` account, login and `GET /me` (JWT, 7 days)
+- Roles `super_admin`, `admin` and `agent`, with route-level restrictions
+- Multi-tenant isolation by a `company` field on every document
+- Users: list, create, update and deactivate (admins only)
+- Customers: list, read, create, update, link and unlink agents
+- Assets: list, read, create, update and delete; a public token route reserved for a future desktop client
+- Tickets: list with status, priority, customer and pagination filters; create, read, update, rate, comment and delete
 
-**Team & Access Control**
+**Frontend**
 
-- Roles: `super_admin`, `admin`, `agent`
-- Multi-tenant: each company has its own isolated environment
-- Agents assignable to specific clients and branches
-- Branch and group-based organization (optional)
+- Login page
+- Dashboard with recent tickets
+- Tickets list with status and priority filters, pagination and a "new ticket" modal
+- Customers list with local search and a "new customer" modal
+- Assets grid with filters and a "new asset" modal
 
-**Client Management**
+**Known limitations**
 
-- Multi-client support with branch hierarchy
-- Client portal via App Client (desktop agent)
-- Asset tracking per client with hardware specs
-- Automatic token generation for App Client integration
-
-**Knowledge Base**
-
-- Hierarchical pages and folders
-- Markdown editor with rich text support
-- Image upload, code blocks, and inline media
-
-**Reporting & Insights**
-
-- Daily resolved ticket counter (resets at midnight)
-- Ticket volume by status, priority, and client
-- Agent performance tracking _(coming soon)_
-
-**Additional Modules**
-
-- Asset management with status tracking (Operational, Maintenance, Retired)
-- Notification center
-- Company settings with API token for App Client
-- Group and branch-based filtering across all entities
+- Ticket categories are free text; there are no hierarchical categories yet.
+- Ticket detail, reports, knowledge base, notifications and settings pages do not exist yet (their sidebar links lead back to the dashboard).
+- The session token is stored in `localStorage`; moving it to an `HttpOnly` cookie is planned.
+- There are no automated tests yet.
 
 ---
 
 ## Tech Stack
 
-| Layer    | Technology                                        |
-| -------- | ------------------------------------------------- |
-| Frontend | React 18, Vite, Tailwind CSS, React Router, Axios |
-| Backend  | Node.js, Express, Mongoose                        |
-| Database | MongoDB Atlas                                     |
-| Auth     | JWT (JSON Web Tokens)                             |
-| Icons    | Lucide React                                      |
+| Layer    | Technology                                                   |
+| -------- | ------------------------------------------------------------ |
+| Frontend | React 19, Vite 8, Tailwind CSS 4, React Router 7, Axios      |
+| Backend  | Node.js (ESM), Express 4, Mongoose 8, jsonwebtoken, bcryptjs |
+| Database | MongoDB Atlas (free tier)                                    |
+| Icons    | Lucide React                                                 |
+| Tooling  | ESLint, Prettier                                             |
 
 ---
 
@@ -101,12 +74,13 @@ EmberDesk/
 │       ├── hooks/
 │       ├── pages/
 │       └── services/
-└── backend/           # Node.js + Express API
-    └── src/
-        ├── controllers/
-        ├── middleware/
-        ├── models/
-        └── routes/
+├── backend/           # Node.js + Express API
+│   └── src/
+│       ├── controllers/
+│       ├── middleware/
+│       ├── models/
+│       └── routes/
+└── docs/              # Privacy and security notes
 ```
 
 ---
@@ -115,80 +89,90 @@ EmberDesk/
 
 ### Prerequisites
 
-- Node.js 18+
-- MongoDB Atlas account (or local MongoDB)
+- Node.js 24 or newer
+- A MongoDB database (MongoDB Atlas free tier works). Use the standard `mongodb://` connection string with the host list; SRV (`mongodb+srv://`) lookups are blocked on some networks.
 
 ### Installation
 
 ```bash
-# Clone the repository
 git clone https://github.com/dev-nobre/EmberDesk.git
 cd EmberDesk
-
-# Install backend dependencies
+npm ci
 cd backend
-npm install
-
-# Install frontend dependencies
+npm ci
 cd ../frontend
-npm install
+npm ci
 ```
 
-### Environment Setup
+### Environment
 
-Create a `.env` file inside `/backend`:
+Copy `backend/.env.example` to `backend/.env` and fill in your own values. Never commit the `.env` file.
 
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-```
+| Variable     | Description                                |
+| ------------ | ------------------------------------------ |
+| `PORT`       | API port (default `5000`)                  |
+| `MONGO_URI`  | MongoDB connection string                  |
+| `JWT_SECRET` | Long random secret used to sign the tokens |
 
 ### Running
 
 ```bash
-# Start the backend (from /backend)
+# backend/
 npm run dev
 
-# Start the frontend (from /frontend)
+# frontend/
 npm run dev
 ```
 
-Frontend runs on `http://localhost:5173`  
-Backend runs on `http://localhost:5000`
+- API: `http://localhost:5000` (health check at `/health`)
+- Frontend: `http://localhost:5173`
 
-### Seed default categories
+### Scripts
 
-After registering your company, seed the default ticket categories:
-
-```bash
-POST /api/categories/seed
-Authorization: Bearer <your_token>
-```
+| Folder      | Script                 | Description                         |
+| ----------- | ---------------------- | ----------------------------------- |
+| root        | `npm run format`       | Format the repository with Prettier |
+| root        | `npm run format:check` | Check formatting                    |
+| `backend/`  | `npm run dev`          | Start the API with `node --watch`   |
+| `backend/`  | `npm start`            | Start the API                       |
+| `backend/`  | `npm run lint`         | Lint the backend                    |
+| `frontend/` | `npm run dev`          | Start the Vite dev server           |
+| `frontend/` | `npm run build`        | Production build                    |
+| `frontend/` | `npm run lint`         | Lint the frontend                   |
 
 ---
 
 ## Roadmap
 
-- [x] Multi-tenant authentication (JWT)
-- [x] Role-based access control
+- [x] Multi-tenant authentication (JWT) and role-based access control
 - [x] Ticket CRUD with comments and ratings
-- [x] Customer and asset management
-- [x] Hierarchical categories with priority suggestions
-- [x] Branch and group organization
+- [x] Customer and asset management (basic)
+- [ ] Input validation, rate limiting, security headers and automated tests
+- [ ] Cookie-based session (`HttpOnly`)
+- [ ] Hierarchical ticket categories with default priority
+- [ ] Ticket detail page and server-side search
+- [ ] Dashboard statistics ("resolved today")
+- [ ] Team management, branches and groups
 - [ ] Knowledge base with Markdown editor
-- [ ] Reports and analytics dashboard
-- [ ] Notification system
-- [ ] App Client (desktop agent for end users)
-- [ ] Light mode
-- [ ] Mobile responsive layout
-- [ ] Email notifications
+- [ ] Reports and notifications
+- [ ] Settings
+- [ ] Privacy policy, cookie policy and terms of use
+- [ ] CI and deployment
+- [ ] Desktop client and end-user portal (phase 2)
+- [ ] Light mode and responsive layout (phase 2)
+
+---
+
+## Documentation
+
+- [Privacy notes](docs/privacy.md)
+- [Security notes](docs/security.md)
 
 ---
 
 ## License
 
-This project is licensed under the MIT License.
+This project is licensed under the [MIT License](LICENSE).
 
 ---
 

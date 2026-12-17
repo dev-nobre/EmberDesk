@@ -44,3 +44,26 @@ test("only admins can manage users", async () => {
   const res = await api().get("/api/users").set(auth(agent.token));
   assert.equal(res.status, 403);
 });
+
+test("a company cannot list or change another company's users", async () => {
+  const alpha = await registerCompany("Alpha");
+  const beta = await registerCompany("Beta");
+  const betaAgent = await createUser(beta.token, {
+    role: "agent",
+    email: "agent@beta.test",
+  });
+
+  const list = await api().get("/api/users").set(auth(alpha.token));
+  assert.ok(list.body.every((user) => user.email !== "agent@beta.test"));
+
+  const update = await api()
+    .patch(`/api/users/${betaAgent.user._id}`)
+    .set(auth(alpha.token))
+    .send({ name: "Hijacked" });
+  assert.equal(update.status, 404);
+
+  const remove = await api()
+    .delete(`/api/users/${betaAgent.user._id}`)
+    .set(auth(alpha.token));
+  assert.equal(remove.status, 404);
+});

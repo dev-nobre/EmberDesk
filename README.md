@@ -187,7 +187,16 @@ npm run dev
 
 ---
 
-## Continuous Integration
+## Deploy (Vercel)
+
+The repository deploys as a single Vercel project: the frontend is served as static files and the API runs as one Vercel Function (`api/index.mjs` → `backend/src/serverless.js`), both on the same domain, so the session cookie and the CSRF origin check work unchanged. `vercel.json` holds the build, the rewrites and the security headers of the static site.
+
+1. Import the GitHub repository in Vercel, keeping the root directory as `./` (the settings come from `vercel.json`).
+2. Add the environment variables (Production): `MONGO_URI`, `JWT_SECRET` (a new random value, different from the local one), `CORS_ORIGINS` (the production URL, e.g. `https://your-project.vercel.app`), `TRUST_PROXY=1` and `ALLOW_COMPANY_REGISTRATION=false`.
+3. In MongoDB Atlas → Network Access, allow `0.0.0.0/0`: Vercel Functions have no fixed IP, so access relies on the database user and its password.
+4. Deploy, then open `/api/health`: it should answer `{"status":"ok"}`.
+
+Preview deployments use other domains, so signing in there is refused by the origin check unless their URL is added to `CORS_ORIGINS`.
 
 Every pull request and every push to `main` runs, on GitHub Actions: Prettier check, backend lint and API tests (in-memory MongoDB), frontend lint and build, `npm audit` of production dependencies, and the Playwright + Axe end-to-end suite. No secret is needed: the tests never touch a real database.
 

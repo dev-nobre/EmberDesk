@@ -7,6 +7,7 @@ import ticketRoutes from "./routes/ticketRoutes.js";
 import customerRoutes from "./routes/customerRoutes.js";
 import healthRoutes from "./routes/healthRoutes.js";
 import assetRoutes, { assetTokenRoutes } from "./routes/assetRoutes.js";
+import categoryRoutes from "./routes/categoryRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { apiLimiter } from "./middleware/rateLimits.js";
@@ -32,6 +33,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/tickets", ticketRoutes);
 app.use("/api/customers", customerRoutes);
 app.use("/api/assets", assetRoutes);
+app.use("/api/categories", categoryRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

@@ -1,5 +1,6 @@
 import Category from "../models/Category.js";
 import { isAdmin } from "../utils/scope.js";
+import { refreshTicketSearch } from "../utils/ticketSearch.js";
 
 const categoryNotFound = (res) =>
   res.status(404).json({ message: "Categoria não encontrada" });
@@ -77,6 +78,14 @@ export const updateCategory = async (req, res) => {
     if (active !== undefined) category.active = active;
 
     await category.save();
+    if (name !== undefined) {
+      const children = await Category.find({ parent: category._id }, "_id");
+      await refreshTicketSearch({
+        category: {
+          $in: [category._id, ...children.map((child) => child._id)],
+        },
+      });
+    }
 
     res.json(category);
   } catch (error) {

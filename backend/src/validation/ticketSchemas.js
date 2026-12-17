@@ -18,7 +18,7 @@ export const createTicketSchema = {
       description: requiredText(5000),
       customer: objectId,
       priority: priority.optional(),
-      category: optionalText(100),
+      category: optionalObjectId,
       asset: optionalObjectId,
     })
     .strict(),
@@ -32,7 +32,7 @@ export const updateTicketSchema = {
       description: requiredText(5000).optional(),
       status: status.optional(),
       priority: priority.optional(),
-      category: optionalText(100),
+      category: optionalObjectId,
       assignedTo: optionalObjectId,
     })
     .strict(),
@@ -46,6 +46,9 @@ export const listTicketsSchema = {
       status: status.optional(),
       priority: priority.optional(),
       customer: objectId.optional(),
+      category: objectId.optional(),
+      assignedTo: z.union([z.enum(["me", "none"]), objectId]).optional(),
+      q: z.string().trim().max(100).optional(),
       ...pagination,
     })
     .strict(),

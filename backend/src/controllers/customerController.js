@@ -1,7 +1,8 @@
 import Customer from "../models/Customer.js";
 import User from "../models/User.js";
+import Ticket from "../models/Ticket.js";
+import { canAccessCustomer, isAdmin, scopedFilter } from "../utils/scope.js";
 import { refreshTicketSearch } from "../utils/ticketSearch.js";
-import { canAccessCustomer, scopedFilter } from "../utils/scope.js";
 
 const customerNotFound = (res) =>
   res.status(404).json({ message: "Cliente não encontrado" });
@@ -36,13 +37,27 @@ export const createCustomer = async (req, res) => {
   }
 };
 
+const openTicketsByCustomer = async (user) => {
+  const groups = await Ticket.aggregate([
+    { $match: { ...scopedFilter(user), status: { $ne: "resolved" } } },
+    { $group: { _id: "$customer", count: { $sum: 1 } } },
+  ]);
+  return new Map(groups.map((group) => [group._id.toString(), group.count]));
+};
+
 export const listCustomers = async (req, res) => {
   try {
-    const customers = await Customer.find(scopedFilter(req.user, "_id")).sort({
-      createdAt: -1,
-    });
+    const [customers, openTickets] = await Promise.all([
+      Customer.find(scopedFilter(req.user, "_id")).sort({ createdAt: -1 }),
+      openTicketsByCustomer(req.user),
+    ]);
 
-    res.json(customers);
+    res.json(
+      customers.map((customer) => ({
+        ...customer.toJSON(),
+        openTickets: openTickets.get(customer._id.toString()) ?? 0,
+      })),
+    );
   } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }
@@ -57,7 +72,19 @@ export const getCustomer = async (req, res) => {
     const customer = await findCompanyCustomer(req);
     if (!customer) return customerNotFound(res);
 
-    res.json(customer);
+    // Only admins see who else handles the customer.
+    const agents = isAdmin(req.user)
+      ? await User.find(
+          {
+            company: req.user.company._id,
+            role: "agent",
+            customers: customer._id,
+          },
+          "name email active",
+        ).sort({ name: 1 })
+      : undefined;
+
+    res.json({ ...customer.toJSON(), agents });
   } catch {
     res.status(500).json({ message: "Erro interno do servidor" });
   }

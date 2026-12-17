@@ -1,4 +1,5 @@
 import User from "../models/User.js";
+import { refreshTicketSearch } from "../utils/ticketSearch.js";
 
 const manageableRoles = {
   super_admin: ["admin", "agent"],
@@ -87,6 +88,9 @@ export const updateUser = async (req, res) => {
     if (active === false) target.revokeSessions();
 
     await target.save();
+    if (name !== undefined) {
+      await refreshTicketSearch({ createdBy: target._id });
+    }
 
     res.json(publicUser(target));
   } catch {

@@ -4,6 +4,7 @@ import {
   listTickets,
   getTicket,
   updateTicket,
+  assumeTicket,
   rateTicket,
   addComment,
   deleteTicket,
@@ -27,6 +28,7 @@ router.get("/", validate(listTicketsSchema), listTickets);
 router.post("/", validate(createTicketSchema), createTicket);
 router.get("/:id", validate(ticketIdSchema), getTicket);
 router.patch("/:id", validate(updateTicketSchema), updateTicket);
+router.post("/:id/assume", validate(ticketIdSchema), assumeTicket);
 router.post("/:id/rate", validate(rateTicketSchema), rateTicket);
 router.post("/:id/comments", validate(commentSchema), addComment);
 router.delete(

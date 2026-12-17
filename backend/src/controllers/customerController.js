@@ -1,5 +1,6 @@
 import Customer from "../models/Customer.js";
 import User from "../models/User.js";
+import { refreshTicketSearch } from "../utils/ticketSearch.js";
 import { canAccessCustomer, scopedFilter } from "../utils/scope.js";
 
 const customerNotFound = (res) =>
@@ -75,6 +76,9 @@ export const updateCustomer = async (req, res) => {
     if (active !== undefined) customer.active = active;
 
     await customer.save();
+    if (name !== undefined) {
+      await refreshTicketSearch({ customer: customer._id });
+    }
 
     res.json(customer);
   } catch {

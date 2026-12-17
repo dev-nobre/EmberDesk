@@ -33,7 +33,7 @@ test("creates a ticket through the accessible modal", async ({ page }) => {
 
   await expect(dialog).toBeHidden();
   await expect(
-    page.getByRole("status").filter({ hasText: "Ticket created" }),
+    page.getByRole("status").filter({ hasText: /Ticket #\d+ created/ }),
   ).toBeVisible();
   const link = page.getByRole("link", { name: "Printer offline" });
   await expect(link).toBeVisible();

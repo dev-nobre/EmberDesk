@@ -25,6 +25,10 @@ const ticketSchema = new mongoose.Schema(
       ref: "Company",
       required: true,
     },
+    number: {
+      type: Number,
+      required: true,
+    },
     customer: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Customer",
@@ -56,8 +60,8 @@ const ticketSchema = new mongoose.Schema(
       default: "medium",
     },
     category: {
-      type: String,
-      trim: true,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category",
       default: null,
     },
     rating: {
@@ -84,11 +88,33 @@ const ticketSchema = new mongoose.Schema(
       default: null,
     },
     comments: [commentSchema],
+    firstResponseAt: {
+      type: Date,
+      default: null,
+    },
+    resolvedAt: {
+      type: Date,
+      default: null,
+    },
+    searchText: {
+      type: String,
+      default: "",
+      select: false,
+    },
   },
   {
     timestamps: true,
+    toJSON: {
+      transform: (_doc, ret) => {
+        delete ret.searchText;
+        return ret;
+      },
+    },
   },
 );
+
+ticketSchema.index({ company: 1, number: 1 }, { unique: true });
+ticketSchema.index({ company: 1, status: 1, createdAt: -1 });
 
 const Ticket = mongoose.model("Ticket", ticketSchema);
 

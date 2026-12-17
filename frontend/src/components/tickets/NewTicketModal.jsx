@@ -10,6 +10,7 @@ import Select from "../ui/Select";
 import Button from "../ui/Button";
 import FormError from "../ui/FormError";
 import CategoryPicker from "./CategoryPicker";
+import { useTranslation } from "../../hooks/useTranslation";
 
 const toOption = (item) => ({ value: item._id, label: item.name });
 
@@ -27,14 +28,16 @@ export default function NewTicketModal({ onClose, onCreated }) {
   const [assets, setAssets] = useState([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [customersFailed, setCustomersFailed] = useState(false);
   const categories = useCategories();
   const showToast = useToast();
+  const { t } = useTranslation();
 
   useEffect(() => {
     api
       .get("/customers")
       .then(({ data }) => setCustomers(data))
-      .catch(() => setError("Could not load customers"));
+      .catch(() => setCustomersFailed(true));
   }, []);
 
   const update = (field) => (event) =>
@@ -71,10 +74,10 @@ export default function NewTicketModal({ onClose, onCreated }) {
     setError("");
     try {
       const { data } = await api.post("/tickets", form);
-      showToast(`Ticket #${data.number} created`);
+      showToast(t("tickets.form.created", { number: data.number }));
       onCreated(data);
     } catch {
-      setError("Error creating ticket");
+      setError(t("tickets.form.error"));
     } finally {
       setSaving(false);
     }
@@ -83,40 +86,42 @@ export default function NewTicketModal({ onClose, onCreated }) {
   const suggested = Boolean(form.category) && !priorityChosen;
 
   return (
-    <Modal title="New Ticket" onClose={onClose}>
+    <Modal title={t("tickets.new")} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-6">
-        <FormError>{error}</FormError>
+        <FormError>
+          {error || (customersFailed ? t("tickets.form.customersError") : "")}
+        </FormError>
         <Input
-          label="Title"
+          label={t("tickets.form.title")}
           required
           maxLength={200}
           value={form.title}
           onChange={update("title")}
-          placeholder="Brief description of the issue"
+          placeholder={t("tickets.form.titlePlaceholder")}
         />
         <Textarea
-          label="Description"
+          label={t("tickets.form.description")}
           required
           maxLength={5000}
           value={form.description}
           onChange={update("description")}
-          placeholder="Detailed description of the issue..."
-          hint="Do not include passwords or sensitive personal data."
+          placeholder={t("tickets.form.descriptionPlaceholder")}
+          hint={t("common.sensitiveHint")}
         />
         <div className="grid grid-cols-2 gap-3">
           <Select
-            label="Customer"
+            label={t("tickets.form.customer")}
             required
             value={form.customer}
             onChange={changeCustomer}
-            placeholder="Select customer"
+            placeholder={t("tickets.form.selectCustomer")}
             options={customers.map(toOption)}
           />
           <Select
-            label="Asset"
+            label={t("tickets.form.asset")}
             value={form.asset}
             onChange={update("asset")}
-            placeholder={assets.length ? "No asset" : "—"}
+            placeholder={assets.length ? t("tickets.form.noAsset") : "—"}
             disabled={assets.length === 0}
             options={assets.map(toOption)}
           />
@@ -127,18 +132,18 @@ export default function NewTicketModal({ onClose, onCreated }) {
           onChange={changeCategory}
         />
         <Select
-          label="Priority"
+          label={t("tickets.form.priority")}
           value={form.priority}
           onChange={changePriority}
-          options={toOptions(TICKET_PRIORITY)}
-          hint={suggested ? "Suggested by the category." : undefined}
+          options={toOptions(TICKET_PRIORITY, t, "ticketPriority")}
+          hint={suggested ? t("tickets.form.suggested") : undefined}
         />
         <div className="mt-1 flex justify-end gap-2.5">
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button type="submit" disabled={saving}>
-            {saving ? "Creating..." : "Create Ticket"}
+            {saving ? t("tickets.form.submitting") : t("tickets.form.submit")}
           </Button>
         </div>
       </form>

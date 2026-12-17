@@ -15,11 +15,12 @@ import CustomerFormModal from "../../components/customers/CustomerFormModal";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../hooks/useToast";
 import { isAdminRole } from "../../constants/roles";
-import { ASSET_STATUS, ASSET_TYPE } from "../../constants/assets";
+import { ASSET_STATUS } from "../../constants/assets";
 import { timeAgo } from "../../utils/formatDate";
 import api from "../../services/api";
+import { useTranslation } from "../../hooks/useTranslation";
 
-const ticketColumns = ["#", "Title", "Status", "Priority", "Updated"];
+const ticketColumnKeys = ["number", "title", "status", "priority", "updated"];
 
 function Panel({ title, action, children }) {
   return (
@@ -37,6 +38,10 @@ export default function CustomerDetail() {
   const { id } = useParams();
   const { user } = useAuth();
   const showToast = useToast();
+  const { t } = useTranslation();
+  const ticketColumns = ticketColumnKeys.map((key) =>
+    t(`tickets.columns.${key}`),
+  );
   const [data, setData] = useState({ key: null });
   const [editing, setEditing] = useState(false);
   const admin = isAdminRole(user.role);
@@ -78,10 +83,12 @@ export default function CustomerDetail() {
         customer: { ...current.customer, ...updated },
       }));
       showToast(
-        updated.active ? "Customer reactivated" : "Customer deactivated",
+        updated.active
+          ? t("customers.detail.reactivated")
+          : t("customers.detail.deactivated"),
       );
     } catch {
-      showToast("Could not update the customer", "error");
+      showToast(t("customers.detail.updateError"), "error");
     }
   };
 
@@ -96,15 +103,15 @@ export default function CustomerDetail() {
   if (!customer) {
     return (
       <div className="flex h-screen flex-col">
-        <Topbar title="Customer" />
+        <Topbar title={t("customers.columns.customer")} />
         <EmptyState
-          title="Customer not found."
+          title={t("customers.detail.notFound")}
           action={
             <Link
               to="/customers"
               className="text-sm text-brand hover:underline"
             >
-              Back to customers
+              {t("customers.detail.back")}
             </Link>
           }
         />
@@ -126,20 +133,22 @@ export default function CustomerDetail() {
             className="flex w-fit items-center gap-1.5 text-[13px] text-muted hover:text-fg"
           >
             <ArrowLeft size={14} aria-hidden="true" />
-            All customers
+            {t("customers.detail.all")}
           </Link>
           <div className="flex items-center gap-2.5">
             <Badge tone={customer.active ? "success" : "neutral"}>
-              {customer.active ? "Active" : "Inactive"}
+              {customer.active ? t("common.active") : t("common.inactive")}
             </Badge>
             {admin && (
               <>
                 <Button variant="secondary" size="sm" onClick={toggleActive}>
-                  {customer.active ? "Deactivate" : "Reactivate"}
+                  {customer.active
+                    ? t("customers.detail.deactivate")
+                    : t("customers.detail.reactivate")}
                 </Button>
                 <Button size="sm" onClick={() => setEditing(true)}>
                   <Pencil size={14} aria-hidden="true" />
-                  Edit
+                  {t("common.edit")}
                 </Button>
               </>
             )}
@@ -148,23 +157,25 @@ export default function CustomerDetail() {
 
         <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
           <Panel
-            title={`Tickets (${ticketCounts?.all ?? 0})`}
+            title={t("customers.detail.tickets", {
+              count: ticketCounts?.all ?? 0,
+            })}
             action={
               <Link
                 to={`/tickets?customer=${id}`}
                 className="text-[13px] text-brand hover:underline"
               >
-                View all →
+                {t("customers.detail.viewAll")}
               </Link>
             }
           >
             <Table
-              caption={`Tickets of ${customer.name}`}
+              caption={t("customers.detail.ticketsOf", { name: customer.name })}
               columns={ticketColumns}
             >
               {tickets.length === 0 ? (
                 <TableMessage colSpan={ticketColumns.length}>
-                  <EmptyState title="No tickets yet." />
+                  <EmptyState title={t("customers.detail.noTickets")} />
                 </TableMessage>
               ) : (
                 tickets.map((ticket) => (
@@ -187,7 +198,7 @@ export default function CustomerDetail() {
                       <PriorityBadge priority={ticket.priority} />
                     </td>
                     <td className="whitespace-nowrap px-5 py-3.5 text-[13px] text-muted">
-                      {timeAgo(ticket.updatedAt)}
+                      {timeAgo(ticket.updatedAt, t)}
                     </td>
                   </tr>
                 ))
@@ -197,18 +208,21 @@ export default function CustomerDetail() {
 
           <div className="flex flex-col gap-6">
             {customer.agents && (
-              <Panel title="Agents">
+              <Panel title={t("customers.detail.agents")}>
                 <ul className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4">
                   {customer.agents.length === 0 ? (
                     <li className="text-[13px] text-muted">
-                      No agent linked. Link agents on the Team page.
+                      {t("customers.detail.noAgents")}
                     </li>
                   ) : (
                     customer.agents.map((agent) => (
                       <li key={agent._id} className="text-[13px] text-fg">
                         {agent.name}
                         {!agent.active && (
-                          <span className="text-muted"> (inactive)</span>
+                          <span className="text-muted">
+                            {" "}
+                            {t("customers.detail.inactiveAgent")}
+                          </span>
                         )}
                       </li>
                     ))
@@ -217,10 +231,14 @@ export default function CustomerDetail() {
               </Panel>
             )}
 
-            <Panel title={`Assets (${assets.length})`}>
+            <Panel
+              title={t("customers.detail.assets", { count: assets.length })}
+            >
               <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
                 {assets.length === 0 ? (
-                  <li className="p-4 text-[13px] text-muted">No assets yet.</li>
+                  <li className="p-4 text-[13px] text-muted">
+                    {t("customers.detail.noAssets")}
+                  </li>
                 ) : (
                   assets.map((asset) => (
                     <li
@@ -232,11 +250,11 @@ export default function CustomerDetail() {
                           {asset.name}
                         </span>
                         <span className="text-xs text-muted">
-                          {ASSET_TYPE[asset.type]?.label}
+                          {t(`assetType.${asset.type}`)}
                         </span>
                       </span>
                       <Badge tone={ASSET_STATUS[asset.status]?.tone}>
-                        {ASSET_STATUS[asset.status]?.label}
+                        {t(`assetStatus.${asset.status}`)}
                       </Badge>
                     </li>
                   ))

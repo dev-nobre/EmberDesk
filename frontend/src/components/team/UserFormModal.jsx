@@ -2,7 +2,8 @@ import { useState } from "react";
 import api from "../../services/api";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../hooks/useToast";
-import { MANAGEABLE_ROLES, ROLE_LABELS } from "../../constants/roles";
+import { MANAGEABLE_ROLES } from "../../constants/roles";
+import { useTranslation } from "../../hooks/useTranslation";
 import Modal from "../ui/Modal";
 import Input from "../ui/Input";
 import Select from "../ui/Select";
@@ -25,10 +26,11 @@ export default function UserFormModal({ user, customers, onClose, onSaved }) {
   const [error, setError] = useState("");
   const { user: actor } = useAuth();
   const showToast = useToast();
+  const { t } = useTranslation();
 
   const roleOptions = MANAGEABLE_ROLES[actor.role].map((role) => ({
     value: role,
-    label: ROLE_LABELS[role],
+    label: t(`roles.${role}`),
   }));
 
   const update = (field) => (event) =>
@@ -60,21 +62,21 @@ export default function UserFormModal({ user, customers, onClose, onSaved }) {
     try {
       if (editing) await api.patch(`/users/${user._id}`, payload());
       else await api.post("/users", payload());
-      showToast(editing ? "Member updated" : "Member added");
+      showToast(editing ? t("team.form.updated") : t("team.form.added"));
       onSaved();
     } catch (requestError) {
-      setError(requestError.response?.data?.message ?? "Could not save");
+      setError(requestError.response?.data?.message ?? t("team.form.error"));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Modal title={editing ? "Edit Member" : "New Member"} onClose={onClose}>
+    <Modal title={editing ? t("team.edit") : t("team.new")} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-6">
         <FormError>{error}</FormError>
         <Input
-          label="Name"
+          label={t("team.form.name")}
           required
           maxLength={100}
           value={form.name}
@@ -83,7 +85,7 @@ export default function UserFormModal({ user, customers, onClose, onSaved }) {
         {!editing && (
           <>
             <Input
-              label="Email"
+              label={t("team.form.email")}
               type="email"
               required
               maxLength={254}
@@ -91,7 +93,7 @@ export default function UserFormModal({ user, customers, onClose, onSaved }) {
               onChange={update("email")}
             />
             <Input
-              label="Temporary password"
+              label={t("team.form.password")}
               type="password"
               required
               minLength={10}
@@ -99,12 +101,12 @@ export default function UserFormModal({ user, customers, onClose, onSaved }) {
               autoComplete="new-password"
               value={form.password}
               onChange={update("password")}
-              hint="At least 10 characters. Share it privately; the member should change it after signing in."
+              hint={t("team.form.passwordHint")}
             />
           </>
         )}
         <Select
-          label="Role"
+          label={t("team.form.role")}
           value={form.role}
           onChange={update("role")}
           options={roleOptions}
@@ -123,17 +125,19 @@ export default function UserFormModal({ user, customers, onClose, onSaved }) {
               }
               className="size-4 accent-brand"
             />
-            Active (inactive members cannot sign in)
+            {t("team.form.active")}
           </label>
         )}
 
         {editing && form.role === "agent" && (
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-[13px] font-medium text-muted">
-              Customers this agent handles
+              {t("team.form.customers")}
             </legend>
             {customers.length === 0 ? (
-              <p className="text-[13px] text-muted">No customers yet.</p>
+              <p className="text-[13px] text-muted">
+                {t("team.form.noCustomers")}
+              </p>
             ) : (
               <div className="grid max-h-48 grid-cols-2 gap-2 overflow-y-auto">
                 {customers.map((customer) => (
@@ -157,10 +161,14 @@ export default function UserFormModal({ user, customers, onClose, onSaved }) {
 
         <div className="mt-1 flex justify-end gap-2.5">
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button type="submit" disabled={saving}>
-            {saving ? "Saving..." : editing ? "Save" : "Add Member"}
+            {saving
+              ? t("common.saving")
+              : editing
+                ? t("common.save")
+                : t("team.form.submit")}
           </Button>
         </div>
       </form>

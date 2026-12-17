@@ -15,12 +15,15 @@ import { isAdminRole } from "../../constants/roles";
 import { matchesQuery } from "../../utils/search";
 import { formatDateTime } from "../../utils/formatDate";
 import api from "../../services/api";
+import { useTranslation } from "../../hooks/useTranslation";
 
 const LIMIT = 10;
-const columns = ["Customer", "Phone", "Open Tickets", "Status", "Created"];
+const columnKeys = ["customer", "phone", "openTickets", "status", "created"];
 
 export default function Customers() {
   const { user } = useAuth();
+  const { t, locale } = useTranslation();
+  const columns = columnKeys.map((key) => t(`customers.columns.${key}`));
   const [reloadCount, setReloadCount] = useState(0);
   const [result, setResult] = useState({ key: null, customers: [] });
   const [query, setQuery] = useState("");
@@ -54,10 +57,7 @@ export default function Customers() {
 
   return (
     <div className="flex h-screen flex-col">
-      <Topbar
-        title="Customers"
-        subtitle="Manage your customers and their support activity."
-      />
+      <Topbar title={t("customers.title")} subtitle={t("customers.subtitle")} />
 
       <main className="flex flex-1 flex-col gap-5 overflow-y-auto p-7">
         <div className="flex items-center justify-between gap-3">
@@ -69,26 +69,26 @@ export default function Customers() {
             />
             <input
               type="search"
-              aria-label="Search customers"
+              aria-label={t("customers.search")}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
                 setPage(1);
               }}
-              placeholder="Search by name, email or phone"
+              placeholder={t("customers.searchPlaceholder")}
               className="w-80 rounded-lg border border-line bg-surface py-2 pr-3 pl-9 text-[13px] text-fg outline-none placeholder:text-muted focus:border-brand"
             />
           </div>
           {isAdminRole(user.role) && (
             <Button onClick={() => setShowModal(true)}>
               <Plus size={16} aria-hidden="true" />
-              New Customer
+              {t("customers.new")}
             </Button>
           )}
         </div>
 
         <Table
-          caption="Customers"
+          caption={t("customers.title")}
           columns={columns}
           footer={
             <Pagination
@@ -96,7 +96,6 @@ export default function Customers() {
               pages={pages}
               total={filtered.length}
               limit={LIMIT}
-              noun="customers"
               onChange={setPage}
             />
           }
@@ -107,7 +106,7 @@ export default function Customers() {
             </TableMessage>
           ) : visible.length === 0 ? (
             <TableMessage colSpan={columns.length}>
-              <EmptyState title="No customers found." />
+              <EmptyState title={t("customers.empty")} />
             </TableMessage>
           ) : (
             visible.map((customer) => (
@@ -141,11 +140,13 @@ export default function Customers() {
                 </td>
                 <td className="px-5 py-3.5">
                   <Badge tone={customer.active ? "success" : "neutral"}>
-                    {customer.active ? "Active" : "Inactive"}
+                    {customer.active
+                      ? t("common.active")
+                      : t("common.inactive")}
                   </Badge>
                 </td>
                 <td className="whitespace-nowrap px-5 py-3.5 text-[13px] text-muted">
-                  {formatDateTime(customer.createdAt)}
+                  {formatDateTime(customer.createdAt, locale)}
                 </td>
               </tr>
             ))

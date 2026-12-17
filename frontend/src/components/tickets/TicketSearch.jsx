@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
+import { useTranslation } from "../../hooks/useTranslation";
 
 // Remount it with key={query} so it follows URL changes (back button, links).
 export default function TicketSearch({ query, onSearch }) {
   const [text, setText] = useState(query);
+  const { t } = useTranslation();
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -19,11 +21,11 @@ export default function TicketSearch({ query, onSearch }) {
       />
       <input
         type="search"
-        aria-label="Search tickets"
+        aria-label={t("tickets.search")}
         value={text}
         maxLength={100}
         onChange={(event) => setText(event.target.value)}
-        placeholder="Search by title, customer, requester, category or #number"
+        placeholder={t("tickets.searchPlaceholder")}
         className="w-80 rounded-lg border border-line bg-surface py-2 pr-3 pl-9 text-[13px] text-fg outline-none placeholder:text-muted focus:border-brand"
       />
     </form>

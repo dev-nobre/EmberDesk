@@ -1,6 +1,7 @@
 import { HelpCircle, Monitor, Printer, Server, Wifi } from "lucide-react";
 import Badge from "../ui/Badge";
-import { ASSET_STATUS, ASSET_TYPE } from "../../constants/assets";
+import { ASSET_STATUS } from "../../constants/assets";
+import { useTranslation } from "../../hooks/useTranslation";
 
 const icons = {
   computer: Monitor,
@@ -22,7 +23,7 @@ function Row({ label, children }) {
 
 export default function AssetCard({ asset, onEdit }) {
   const Icon = icons[asset.type] ?? HelpCircle;
-  const status = ASSET_STATUS[asset.status];
+  const { t } = useTranslation();
 
   return (
     <article className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
@@ -35,31 +36,37 @@ export default function AssetCard({ asset, onEdit }) {
             <h2 className="truncate text-sm font-semibold text-fg">
               {asset.name}
             </h2>
-            <p className="text-xs text-muted">
-              {ASSET_TYPE[asset.type]?.label}
-            </p>
+            <p className="text-xs text-muted">{t(`assetType.${asset.type}`)}</p>
           </div>
         </div>
-        <Badge tone={status?.tone}>{status?.label}</Badge>
+        <Badge tone={ASSET_STATUS[asset.status]?.tone}>
+          {t(`assetStatus.${asset.status}`)}
+        </Badge>
       </header>
 
       <dl className="flex flex-col gap-2">
-        <Row label="Customer">{asset.customer?.name}</Row>
-        <Row label="Serial Number">{asset.serialNumber}</Row>
-        <Row label="Machine User">{asset.assignedTo}</Row>
-        <Row label="Responsible">{asset.responsible?.name}</Row>
-        {asset.specs?.os && <Row label="OS">{asset.specs.os}</Row>}
-        {asset.specs?.ram && <Row label="RAM">{asset.specs.ram}</Row>}
+        <Row label={t("assets.fields.customer")}>{asset.customer?.name}</Row>
+        <Row label={t("assets.fields.serial")}>{asset.serialNumber}</Row>
+        <Row label={t("assets.fields.machineUser")}>{asset.assignedTo}</Row>
+        <Row label={t("assets.fields.responsible")}>
+          {asset.responsible?.name}
+        </Row>
+        {asset.specs?.os && (
+          <Row label={t("assets.fields.os")}>{asset.specs.os}</Row>
+        )}
+        {asset.specs?.ram && (
+          <Row label={t("assets.fields.ram")}>{asset.specs.ram}</Row>
+        )}
       </dl>
 
       {onEdit && (
         <button
           type="button"
           onClick={() => onEdit(asset)}
-          aria-label={`Edit ${asset.name}`}
+          aria-label={t("assets.editNamed", { name: asset.name })}
           className="cursor-pointer self-end text-[13px] font-medium text-brand hover:underline"
         >
-          Edit
+          {t("common.edit")}
         </button>
       )}
     </article>

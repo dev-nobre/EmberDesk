@@ -5,22 +5,24 @@ import { useAuth } from "../../hooks/useAuth";
 import Button from "../../components/ui/Button";
 import FormError from "../../components/ui/FormError";
 import { labelClass } from "../../components/ui/fieldStyles";
+import LanguageSelect from "../../components/LanguageSelect";
+import { useTranslation } from "../../hooks/useTranslation";
 
 const features = [
   {
     icon: Zap,
-    title: "Resolve faster",
-    desc: "Streamline workflows and resolve tickets quickly.",
+    title: "login.featureFastTitle",
+    desc: "login.featureFastText",
   },
   {
     icon: Users,
-    title: "Collaborate better",
-    desc: "Work together and keep every ticket in sync.",
+    title: "login.featureTeamTitle",
+    desc: "login.featureTeamText",
   },
   {
     icon: BarChart2,
-    title: "Improve continuously",
-    desc: "Gain insights and improve support performance.",
+    title: "login.featureImproveTitle",
+    desc: "login.featureImproveText",
   },
 ];
 
@@ -38,6 +40,7 @@ export default function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { user, login } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   if (user) return <Navigate to="/dashboard" replace />;
@@ -50,7 +53,7 @@ export default function Login() {
       await login(email, password, remember);
       navigate("/dashboard");
     } catch {
-      setError("Invalid e-mail or password");
+      setError(t("login.invalid"));
     } finally {
       setLoading(false);
     }
@@ -79,13 +82,12 @@ export default function Login() {
 
         <div className="mb-10">
           <h1 className="mb-4 text-[44px] leading-[1.1] font-extrabold tracking-[-0.5px] text-fg">
-            Smarter support.
+            {t("login.headlineTop")}
             <br />
-            Stronger teams.
+            {t("login.headlineBottom")}
           </h1>
           <p className="max-w-[380px] text-[15px] leading-relaxed text-muted">
-            EmberDesk helps IT teams deliver exceptional support and resolve
-            issues faster.
+            {t("login.pitch")}
           </p>
           <div className="mt-5 h-0.5 w-9 rounded-sm bg-brand" />
         </div>
@@ -102,8 +104,12 @@ export default function Login() {
                 />
               </span>
               <div>
-                <p className="mb-0.5 text-sm font-semibold text-fg">{title}</p>
-                <p className="text-[13px] leading-normal text-muted">{desc}</p>
+                <p className="mb-0.5 text-sm font-semibold text-fg">
+                  {t(title)}
+                </p>
+                <p className="text-[13px] leading-normal text-muted">
+                  {t(desc)}
+                </p>
               </div>
             </li>
           ))}
@@ -120,9 +126,7 @@ export default function Login() {
                 <span className="text-brand">Ember</span>
                 <span className="text-fg">Desk</span>
               </h2>
-              <p className="text-sm text-muted">
-                Sign in to your helpdesk account
-              </p>
+              <p className="text-sm text-muted">{t("login.subtitle")}</p>
             </div>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -130,7 +134,7 @@ export default function Login() {
 
               <div>
                 <label htmlFor="login-email" className={labelClass}>
-                  Email address
+                  {t("login.email")}
                 </label>
                 <div className="relative">
                   <Mail
@@ -153,7 +157,7 @@ export default function Login() {
 
               <div>
                 <label htmlFor="login-password" className={labelClass}>
-                  Password
+                  {t("login.password")}
                 </label>
                 <div className="relative">
                   <Lock
@@ -168,14 +172,16 @@ export default function Login() {
                     required
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    placeholder="Enter your password"
+                    placeholder={t("login.passwordPlaceholder")}
                     className={`${inputClass} pr-10`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((visible) => !visible)}
                     aria-label={
-                      showPassword ? "Hide password" : "Show password"
+                      showPassword
+                        ? t("login.hidePassword")
+                        : t("login.showPassword")
                     }
                     aria-pressed={showPassword}
                     className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded p-1 text-muted hover:text-fg"
@@ -192,7 +198,7 @@ export default function Login() {
                   onChange={(event) => setRemember(event.target.checked)}
                   className="accent-brand"
                 />
-                Remember me for 7 days
+                {t("login.remember")}
               </label>
 
               <Button
@@ -200,13 +206,16 @@ export default function Login() {
                 disabled={loading}
                 className="mt-0.5 w-full py-3 text-[15px]"
               >
-                {loading ? "Signing in..." : "Sign in"}
+                {loading ? t("login.submitting") : t("login.submit")}
               </Button>
             </form>
 
             <p className="mt-6 text-center text-[13px] text-muted">
-              New to EmberDesk? Ask your administrator for access.
+              {t("login.noAccount")}
             </p>
+            <div className="mt-4 flex justify-center">
+              <LanguageSelect />
+            </div>
           </div>
         </div>
       </section>

@@ -1,15 +1,19 @@
 export const TICKET_STATUS = {
-  open: { label: "Open", tone: "danger" },
-  in_progress: { label: "In Progress", tone: "warning" },
-  resolved: { label: "Resolved", tone: "success" },
+  open: { tone: "danger" },
+  in_progress: { tone: "warning" },
+  resolved: { tone: "success" },
 };
 
 export const TICKET_PRIORITY = {
-  low: { label: "Low", tone: "neutral" },
-  medium: { label: "Medium", tone: "warning" },
-  high: { label: "High", tone: "danger" },
-  critical: { label: "Critical", tone: "critical" },
+  low: { tone: "neutral" },
+  medium: { tone: "warning" },
+  high: { tone: "danger" },
+  critical: { tone: "critical" },
 };
 
-export const toOptions = (config) =>
-  Object.entries(config).map(([value, { label }]) => ({ value, label }));
+// Labels live in the translation files under "<namespace>.<value>".
+export const toOptions = (config, t, namespace) =>
+  Object.keys(config).map((value) => ({
+    value,
+    label: t(`${namespace}.${value}`),
+  }));

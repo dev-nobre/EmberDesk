@@ -1,19 +1,21 @@
 import { TICKET_STATUS } from "../../constants/tickets";
+import { useTranslation } from "../../hooks/useTranslation";
 
 const tabs = [
-  { value: "", label: "All", countKey: "all" },
-  ...Object.entries(TICKET_STATUS).map(([value, { label }]) => ({
+  { value: "", label: "tickets.all", countKey: "all" },
+  ...Object.keys(TICKET_STATUS).map((value) => ({
     value,
-    label,
+    label: `ticketStatus.${value}`,
     countKey: value,
   })),
 ];
 
 export default function StatusTabs({ value, counts, onChange }) {
+  const { t } = useTranslation();
   return (
     <div
       role="group"
-      aria-label="Filter by status"
+      aria-label={t("tickets.filterStatus")}
       className="flex gap-1 border-b border-line"
     >
       {tabs.map((tab) => {
@@ -30,7 +32,7 @@ export default function StatusTabs({ value, counts, onChange }) {
                 : "border-transparent text-muted hover:text-fg"
             }`}
           >
-            {tab.label}
+            {t(tab.label)}
             <span className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-muted">
               {counts?.[tab.countKey] ?? 0}
             </span>

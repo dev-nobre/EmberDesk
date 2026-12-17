@@ -1,9 +1,10 @@
 import { useAuth } from "../../hooks/useAuth";
 import Avatar from "../ui/Avatar";
-import { ROLE_LABELS } from "../../constants/roles";
+import { useTranslation } from "../../hooks/useTranslation";
 
 export default function Topbar({ title, subtitle }) {
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b border-line bg-canvas px-7">
@@ -19,7 +20,7 @@ export default function Topbar({ title, subtitle }) {
             {user?.name}
           </p>
           <p className="mt-0.5 text-[11px] text-muted">
-            {ROLE_LABELS[user?.role]}
+            {user?.role && t(`roles.${user.role}`)}
           </p>
         </div>
       </div>

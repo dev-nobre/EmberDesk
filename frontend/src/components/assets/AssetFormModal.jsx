@@ -10,6 +10,7 @@ import Select from "../ui/Select";
 import Button from "../ui/Button";
 import FormError from "../ui/FormError";
 import ClientTokenNotice from "./ClientTokenNotice";
+import { useTranslation } from "../../hooks/useTranslation";
 
 const initialForm = (asset) => ({
   name: asset?.name ?? "",
@@ -41,6 +42,7 @@ export default function AssetFormModal({ asset, customers, onClose, onSaved }) {
   const [error, setError] = useState("");
   const team = useTeam();
   const showToast = useToast();
+  const { t } = useTranslation();
 
   const responsibleOptions = team
     .filter(
@@ -68,15 +70,15 @@ export default function AssetFormModal({ asset, customers, onClose, onSaved }) {
         const changes = { ...form };
         delete changes.customer;
         await api.patch(`/assets/${asset._id}`, changes);
-        showToast("Asset updated");
+        showToast(t("assets.updated"));
         onSaved();
       } else {
         const { data } = await api.post("/assets", form);
-        showToast("Asset created");
+        showToast(t("assets.created"));
         setToken(data.clientToken);
       }
     } catch (requestError) {
-      setError(requestError.response?.data?.message ?? "Could not save asset");
+      setError(requestError.response?.data?.message ?? t("assets.saveError"));
     } finally {
       setSaving(false);
     }
@@ -87,37 +89,40 @@ export default function AssetFormModal({ asset, customers, onClose, onSaved }) {
       const { data } = await api.post(`/assets/${asset._id}/token`);
       setToken(data.clientToken);
     } catch {
-      setError("Could not generate a new token");
+      setError(t("assets.tokenError"));
     }
   };
 
   if (token) {
     return (
-      <Modal title="Client Token" onClose={onSaved}>
+      <Modal title={t("assets.token.title")} onClose={onSaved}>
         <ClientTokenNotice token={token} onDone={onSaved} />
       </Modal>
     );
   }
 
   return (
-    <Modal title={editing ? "Edit Asset" : "New Asset"} onClose={onClose}>
+    <Modal
+      title={editing ? t("assets.edit") : t("assets.new")}
+      onClose={onClose}
+    >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-6">
         <FormError>{error}</FormError>
         <Input
-          label="Asset Name"
+          label={t("assets.fields.name")}
           required
           maxLength={120}
           value={form.name}
           onChange={update("name")}
-          placeholder="Reception workstation"
+          placeholder={t("assets.fields.namePlaceholder")}
         />
         <Select
-          label="Customer"
+          label={t("assets.fields.customer")}
           required
           disabled={editing}
           value={form.customer}
           onChange={changeCustomer}
-          placeholder="Select customer"
+          placeholder={t("assets.fields.selectCustomer")}
           options={customers.map((customer) => ({
             value: customer._id,
             label: customer.name,
@@ -125,60 +130,64 @@ export default function AssetFormModal({ asset, customers, onClose, onSaved }) {
         />
         <div className="grid grid-cols-2 gap-3">
           <Select
-            label="Type"
+            label={t("assets.fields.type")}
             value={form.type}
             onChange={update("type")}
-            options={toOptions(ASSET_TYPE)}
+            options={toOptions(ASSET_TYPE, t, "assetType")}
           />
           <Select
-            label="Status"
+            label={t("assets.fields.status")}
             value={form.status}
             onChange={update("status")}
-            options={toOptions(ASSET_STATUS)}
+            options={toOptions(ASSET_STATUS, t, "assetStatus")}
           />
           <Input
-            label="Serial Number"
+            label={t("assets.fields.serial")}
             maxLength={100}
             value={form.serialNumber}
             onChange={update("serialNumber")}
           />
           <Input
-            label="MAC Address"
+            label={t("assets.fields.mac")}
             maxLength={17}
             value={form.macAddress}
             onChange={update("macAddress")}
             placeholder="00:1A:2B:3C:4D:5E"
           />
           <Input
-            label="Machine User"
+            label={t("assets.fields.machineUser")}
             maxLength={100}
             value={form.assignedTo}
             onChange={update("assignedTo")}
-            hint="Who uses the machine at the customer."
+            hint={t("assets.fields.machineUserHint")}
           />
           <Select
-            label="Responsible"
+            label={t("assets.fields.responsible")}
             value={form.responsible}
             onChange={update("responsible")}
-            placeholder="Nobody"
+            placeholder={t("common.nobody")}
             options={responsibleOptions}
-            hint="Team member who looks after it."
+            hint={t("assets.fields.responsibleHint")}
           />
         </div>
         <div className="mt-1 flex items-center justify-between gap-2.5">
           {editing ? (
             <Button variant="ghost" size="sm" onClick={regenerate}>
-              New client token
+              {t("assets.newToken")}
             </Button>
           ) : (
             <span />
           )}
           <div className="flex gap-2.5">
             <Button variant="secondary" onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={saving}>
-              {saving ? "Saving..." : editing ? "Save" : "Create Asset"}
+              {saving
+                ? t("common.saving")
+                : editing
+                  ? t("common.save")
+                  : t("assets.submit")}
             </Button>
           </div>
         </div>

@@ -1,16 +1,11 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslation } from "../../hooks/useTranslation";
 
 const pageButton =
   "flex cursor-pointer items-center rounded-md border border-line px-2.5 py-1.5 text-[13px] text-fg disabled:cursor-not-allowed disabled:text-muted";
 
-export default function Pagination({
-  page,
-  pages,
-  total,
-  limit,
-  noun,
-  onChange,
-}) {
+export default function Pagination({ page, pages, total, limit, onChange }) {
+  const { t } = useTranslation();
   if (pages <= 1) return null;
 
   const first = (page - 1) * limit + 1;
@@ -23,11 +18,11 @@ export default function Pagination({
 
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={t("pagination.label")}
       className="flex items-center justify-between border-t border-line px-5 py-3.5"
     >
       <span className="text-[13px] text-muted">
-        Showing {first} to {last} of {total} {noun}
+        {t("pagination.summary", { first, last, total })}
       </span>
       <div className="flex gap-1.5">
         <button
@@ -35,7 +30,7 @@ export default function Pagination({
           className={pageButton}
           onClick={() => onChange(page - 1)}
           disabled={page === 1}
-          aria-label="Previous page"
+          aria-label={t("pagination.previous")}
         >
           <ChevronLeft size={14} />
         </button>
@@ -55,7 +50,7 @@ export default function Pagination({
           className={pageButton}
           onClick={() => onChange(page + 1)}
           disabled={page === pages}
-          aria-label="Next page"
+          aria-label={t("pagination.next")}
         >
           <ChevronRight size={14} />
         </button>

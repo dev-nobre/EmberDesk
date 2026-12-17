@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Star } from "lucide-react";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
+import { useTranslation } from "../../hooks/useTranslation";
 
 const scores = [1, 2, 3, 4, 5];
 
@@ -21,15 +22,18 @@ function Stars({ value }) {
 
 export default function TicketRating({ rating, onRate }) {
   const [score, setScore] = useState(0);
+  const { t } = useTranslation();
   const [comment, setComment] = useState("");
 
   if (rating?.score) {
     return (
       <section className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-5">
-        <h2 className="text-sm font-semibold text-fg">Rating</h2>
+        <h2 className="text-sm font-semibold text-fg">
+          {t("tickets.rating.title")}
+        </h2>
         <p className="flex items-center gap-2 text-sm text-fg">
           <Stars value={rating.score} />
-          <span>{rating.score} of 5</span>
+          <span>{t("tickets.rating.score", { score: rating.score })}</span>
         </p>
         {rating.comment && (
           <p className="text-[13px] text-muted">{rating.comment}</p>
@@ -50,7 +54,7 @@ export default function TicketRating({ rating, onRate }) {
     >
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-semibold text-fg">
-          Rate this service
+          {t("tickets.rating.rate")}
         </legend>
         <div className="flex gap-1">
           {scores.map((value) => (
@@ -63,7 +67,9 @@ export default function TicketRating({ rating, onRate }) {
                 onChange={() => setScore(value)}
                 className="peer sr-only"
               />
-              <span className="sr-only">{value} of 5</span>
+              <span className="sr-only">
+                {t("tickets.rating.score", { score: value })}
+              </span>
               <Star
                 size={22}
                 aria-hidden="true"
@@ -76,14 +82,14 @@ export default function TicketRating({ rating, onRate }) {
         </div>
       </fieldset>
       <Input
-        label="Comment (optional)"
+        label={t("tickets.rating.comment")}
         maxLength={1000}
         value={comment}
         onChange={(event) => setComment(event.target.value)}
       />
       <div className="flex justify-end">
         <Button type="submit" size="sm" disabled={score === 0}>
-          Send rating
+          {t("tickets.rating.submit")}
         </Button>
       </div>
     </form>

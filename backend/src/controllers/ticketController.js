@@ -1,11 +1,11 @@
 import Ticket from "../models/Ticket.js";
 import Customer from "../models/Customer.js";
 import Asset from "../models/Asset.js";
-import User from "../models/User.js";
 import Category from "../models/Category.js";
 import { nextSequence } from "../models/Counter.js";
 import { canAccessCustomer, scopedFilter } from "../utils/scope.js";
 import { buildSearchText, searchFilter } from "../utils/ticketSearch.js";
+import { isEligibleForCustomer } from "../utils/eligibility.js";
 
 const STATUSES = ["open", "in_progress", "resolved"];
 
@@ -37,12 +37,6 @@ const populateDetail = (ticket) =>
 
 const findCategory = (company, id) =>
   Category.findOne({ _id: id, company, active: true });
-
-// An agent can only take tickets from customers linked to them.
-const isEligibleAssignee = async (company, userId, customerId) => {
-  const user = await User.findOne({ _id: userId, company, active: true });
-  return Boolean(user) && canAccessCustomer(user, customerId);
-};
 
 const markFirstResponse = (ticket) => {
   if (!ticket.firstResponseAt) ticket.firstResponseAt = new Date();
@@ -199,7 +193,7 @@ export const updateTicket = async (req, res) => {
 
     if (
       assignedTo &&
-      !(await isEligibleAssignee(company, assignedTo, ticket.customer))
+      !(await isEligibleForCustomer(company, assignedTo, ticket.customer))
     ) {
       return res.status(400).json({ message: "Responsável inválido" });
     }

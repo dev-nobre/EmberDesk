@@ -1,6 +1,7 @@
 import Asset from "../models/Asset.js";
 import Customer from "../models/Customer.js";
 import { scopedFilter } from "../utils/scope.js";
+import { isEligibleForCustomer } from "../utils/eligibility.js";
 import { generateClientToken, hashClientToken } from "../utils/clientToken.js";
 
 const assetNotFound = (res) =>
@@ -18,6 +19,7 @@ export const createAsset = async (req, res) => {
       serialNumber,
       customer,
       assignedTo,
+      responsible,
       macAddress,
       specs,
     } = req.body;
@@ -30,6 +32,17 @@ export const createAsset = async (req, res) => {
       return res.status(404).json({ message: "Cliente não encontrado" });
     }
 
+    if (
+      responsible &&
+      !(await isEligibleForCustomer(
+        req.user.company._id,
+        responsible,
+        customer,
+      ))
+    ) {
+      return res.status(400).json({ message: "Responsável inválido" });
+    }
+
     const { token, hash } = generateClientToken();
 
     const asset = await Asset.create({
@@ -39,6 +52,7 @@ export const createAsset = async (req, res) => {
       serialNumber,
       customer,
       assignedTo,
+      responsible: responsible || null,
       macAddress,
       specs: specs || {},
       clientTokenHash: hash,
@@ -46,7 +60,10 @@ export const createAsset = async (req, res) => {
       company: req.user.company._id,
     });
 
-    await asset.populate("customer", "name");
+    await asset.populate([
+      { path: "customer", select: "name" },
+      { path: "responsible", select: "name" },
+    ]);
 
     const publicAsset = asset.toObject();
     delete publicAsset.clientTokenHash;
@@ -66,6 +83,7 @@ export const listAssets = async (req, res) => {
 
     const assets = await Asset.find(filter)
       .populate("customer", "name")
+      .populate("responsible", "name")
       .sort({ createdAt: -1 });
 
     res.json(assets);
@@ -79,7 +97,9 @@ export const getAsset = async (req, res) => {
     const asset = await Asset.findOne({
       _id: req.params.id,
       ...scopedFilter(req.user),
-    }).populate("customer", "name email");
+    })
+      .populate("customer", "name email")
+      .populate("responsible", "name email");
 
     if (!asset) return assetNotFound(res);
 
@@ -91,22 +111,45 @@ export const getAsset = async (req, res) => {
 
 export const updateAsset = async (req, res) => {
   try {
-    const { name, type, serialNumber, assignedTo, macAddress, specs, status } =
-      req.body;
+    const {
+      name,
+      type,
+      serialNumber,
+      assignedTo,
+      responsible,
+      macAddress,
+      specs,
+      status,
+    } = req.body;
 
     const asset = await findCompanyAsset(req);
     if (!asset) return assetNotFound(res);
+
+    if (
+      responsible &&
+      !(await isEligibleForCustomer(
+        req.user.company._id,
+        responsible,
+        asset.customer,
+      ))
+    ) {
+      return res.status(400).json({ message: "Responsável inválido" });
+    }
 
     if (name !== undefined) asset.name = name;
     if (type !== undefined) asset.type = type;
     if (serialNumber !== undefined) asset.serialNumber = serialNumber;
     if (assignedTo !== undefined) asset.assignedTo = assignedTo;
+    if (responsible !== undefined) asset.responsible = responsible;
     if (macAddress !== undefined) asset.macAddress = macAddress;
     if (specs !== undefined) asset.specs = specs;
     if (status !== undefined) asset.status = status;
 
     await asset.save();
-    await asset.populate("customer", "name");
+    await asset.populate([
+      { path: "customer", select: "name" },
+      { path: "responsible", select: "name" },
+    ]);
 
     res.json(asset);
   } catch {

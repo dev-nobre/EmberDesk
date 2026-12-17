@@ -1,4 +1,11 @@
-import { z, idParams, objectId, requiredText, optionalText } from "./common.js";
+import {
+  z,
+  idParams,
+  objectId,
+  requiredText,
+  optionalText,
+  optionalObjectId,
+} from "./common.js";
 
 const assetType = z.enum([
   "computer",
@@ -43,6 +50,7 @@ export const createAssetSchema = {
       status: assetStatus.optional(),
       serialNumber: optionalText(100),
       assignedTo: optionalText(100),
+      responsible: optionalObjectId,
       macAddress,
       specs: specsSchema.optional(),
     })
@@ -58,6 +66,7 @@ export const updateAssetSchema = {
       status: assetStatus.optional(),
       serialNumber: optionalText(100),
       assignedTo: optionalText(100),
+      responsible: optionalObjectId,
       macAddress,
       specs: specsSchema.optional(),
     })

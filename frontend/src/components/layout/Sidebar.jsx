@@ -5,6 +5,7 @@ import {
   Users,
   Monitor,
   UserCog,
+  Settings,
   LogOut,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
@@ -16,6 +17,7 @@ const navItems = [
   { to: "/customers", icon: Users, label: "Customers" },
   { to: "/assets", icon: Monitor, label: "Assets" },
   { to: "/team", icon: UserCog, label: "Team", adminOnly: true },
+  { to: "/settings", icon: Settings, label: "Settings" },
 ];
 
 const linkClass = ({ isActive }) =>

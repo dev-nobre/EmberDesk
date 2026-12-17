@@ -34,6 +34,12 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  const updateCompany = (company) =>
+    setUser((current) => ({
+      ...current,
+      company: { ...current.company, ...company },
+    }));
+
   const logout = async () => {
     try {
       await api.post("/auth/logout");
@@ -44,7 +50,13 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading: user === undefined, login, logout }}
+      value={{
+        user,
+        loading: user === undefined,
+        login,
+        logout,
+        updateCompany,
+      }}
     >
       {children}
     </AuthContext.Provider>

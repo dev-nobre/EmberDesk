@@ -1,4 +1,5 @@
 import User from "../models/User.js";
+import Customer from "../models/Customer.js";
 import { refreshTicketSearch } from "../utils/ticketSearch.js";
 
 const manageableRoles = {
@@ -65,7 +66,7 @@ export const listUsers = async (req, res) => {
 
 export const updateUser = async (req, res) => {
   try {
-    const { name, role, active } = req.body;
+    const { name, role, active, customers } = req.body;
 
     const target = await findCompanyUser(req);
     if (!target) {
@@ -84,6 +85,18 @@ export const updateUser = async (req, res) => {
 
     if (name !== undefined) target.name = name;
     if (role !== undefined) target.role = role;
+
+    if (customers !== undefined) {
+      const unique = [...new Set(customers)];
+      const found = await Customer.countDocuments({
+        _id: { $in: unique },
+        company: req.user.company._id,
+      });
+      if (found !== unique.length) {
+        return res.status(400).json({ message: "Cliente inválido" });
+      }
+      target.customers = unique;
+    }
     if (active !== undefined) target.active = active;
     if (active === false) target.revokeSessions();
 

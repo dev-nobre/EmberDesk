@@ -1,5 +1,6 @@
 <div align="center">
 
+<a href="https://github.com/dev-nobre/EmberDesk/actions/workflows/ci.yml"><img src="https://github.com/dev-nobre/EmberDesk/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 <img src="https://img.shields.io/badge/Status-In%20Development-f97316?style=flat-square" />
 <img src="https://img.shields.io/badge/Version-0.1.0-853DD8?style=flat-square" />
 <img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square" />
@@ -181,6 +182,10 @@ npm run dev
 - [ ] Light mode and responsive layout (phase 2)
 
 ---
+
+## Continuous Integration
+
+Every pull request and every push to `main` runs, on GitHub Actions: Prettier check, backend lint and API tests (in-memory MongoDB), frontend lint and build, `npm audit` of production dependencies, and the Playwright + Axe end-to-end suite. No secret is needed: the tests never touch a real database.
 
 ## Documentation
 

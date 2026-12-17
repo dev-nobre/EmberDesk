@@ -192,7 +192,7 @@ npm run dev
 The repository deploys as a single Vercel project: the frontend is served as static files and the API runs as one Vercel Function (`api/index.mjs` → `backend/src/serverless.js`), both on the same domain, so the session cookie and the CSRF origin check work unchanged. `vercel.json` holds the build, the rewrites and the security headers of the static site.
 
 1. Import the GitHub repository in Vercel, keeping the root directory as `./` (the settings come from `vercel.json`).
-2. Add the environment variables (Production): `MONGO_URI`, `JWT_SECRET` (a new random value, different from the local one), `CORS_ORIGINS` (the production URL, e.g. `https://your-project.vercel.app`), `TRUST_PROXY=1` and `ALLOW_COMPANY_REGISTRATION=false`.
+2. Add the environment variables (Production): `MONGO_URI`, `JWT_SECRET` (a new random value, different from the local one), `CORS_ORIGINS` (optional on Vercel: the production domain is always allowed; list extra origins here, comma separated), `TRUST_PROXY=1` and `ALLOW_COMPANY_REGISTRATION=false`.
 3. In MongoDB Atlas → Network Access, allow `0.0.0.0/0`: Vercel Functions have no fixed IP, so access relies on the database user and its password.
 4. Deploy, then open `/api/health`: it should answer `{"status":"ok"}`.
 

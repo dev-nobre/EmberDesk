@@ -40,6 +40,9 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      # Downloads the MongoDB binary once, so parallel test files do not race for it.
+      - name: Prepare in-memory MongoDB
+        run: node -e "import('mongodb-memory-server').then(async ({ MongoMemoryServer }) => (await MongoMemoryServer.create()).stop())"
       - run: npm test
       - run: npm audit --omit=dev --audit-level=high
 

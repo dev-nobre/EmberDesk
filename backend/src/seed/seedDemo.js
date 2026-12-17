@@ -1,5 +1,6 @@
 import Company from "../models/Company.js";
 import User from "../models/User.js";
+import { seedCategories } from "./seedCategories.js";
 
 // Idempotent: running it again finds the existing records instead of duplicating them, and never resets a password.
 export const seedDemo = async ({
@@ -31,6 +32,8 @@ export const seedDemo = async ({
       company: company._id,
     });
   }
+
+  await seedCategories(company._id);
 
   return { company, admin, companyCreated, adminCreated };
 };

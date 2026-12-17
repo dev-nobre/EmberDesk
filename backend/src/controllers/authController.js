@@ -1,7 +1,9 @@
 import bcrypt from "bcryptjs";
 import User, { PASSWORD_HASH_COST } from "../models/User.js";
 import Company from "../models/Company.js";
+import Category from "../models/Category.js";
 import { startSession, endSession } from "../utils/session.js";
+import { seedCategories } from "../seed/seedCategories.js";
 
 // Compared against when the e-mail does not exist, so the response time does not reveal registered accounts.
 const DUMMY_HASH = bcrypt.hashSync(
@@ -54,8 +56,13 @@ export const registerCompany = async (req, res) => {
         role: "super_admin",
         company: company._id,
       });
+      await seedCategories(company._id);
     } catch (error) {
-      await company.deleteOne();
+      await Promise.all([
+        company.deleteOne(),
+        User.deleteMany({ company: company._id }),
+        Category.deleteMany({ company: company._id }),
+      ]);
       throw error;
     }
 

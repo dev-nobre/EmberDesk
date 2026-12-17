@@ -12,6 +12,7 @@ const Dashboard = lazy(() => import("./pages/dashboard/Dashboard"));
 const Tickets = lazy(() => import("./pages/tickets/Tickets"));
 const TicketDetail = lazy(() => import("./pages/tickets/TicketDetail"));
 const Customers = lazy(() => import("./pages/customers/Customers"));
+const CustomerDetail = lazy(() => import("./pages/customers/CustomerDetail"));
 const Assets = lazy(() => import("./pages/assets/Assets"));
 const Team = lazy(() => import("./pages/team/Team"));
 const NotFound = lazy(() => import("./pages/errors/NotFound"));
@@ -38,6 +39,7 @@ export default function App() {
                   <Route path="tickets" element={<Tickets />} />
                   <Route path="tickets/:id" element={<TicketDetail />} />
                   <Route path="customers" element={<Customers />} />
+                  <Route path="customers/:id" element={<CustomerDetail />} />
                   <Route path="assets" element={<Assets />} />
                   <Route path="team" element={<Team />} />
                   <Route path="*" element={<NotFound />} />

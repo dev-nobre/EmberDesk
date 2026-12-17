@@ -19,7 +19,7 @@ export const protect = async (req, res, next) => {
   try {
     const user = await User.findById(decoded.id)
       .select("-password")
-      .populate("company", "name slug active");
+      .populate("company", "name slug active timezone");
 
     const sessionIsValid =
       user &&

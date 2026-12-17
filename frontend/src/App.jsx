@@ -10,6 +10,7 @@ import Spinner from "./components/ui/Spinner";
 const Login = lazy(() => import("./pages/auth/Login"));
 const Dashboard = lazy(() => import("./pages/dashboard/Dashboard"));
 const Tickets = lazy(() => import("./pages/tickets/Tickets"));
+const TicketDetail = lazy(() => import("./pages/tickets/TicketDetail"));
 const Customers = lazy(() => import("./pages/customers/Customers"));
 const Assets = lazy(() => import("./pages/assets/Assets"));
 const NotFound = lazy(() => import("./pages/errors/NotFound"));
@@ -34,6 +35,7 @@ export default function App() {
                   <Route index element={<Navigate to="/dashboard" replace />} />
                   <Route path="dashboard" element={<Dashboard />} />
                   <Route path="tickets" element={<Tickets />} />
+                  <Route path="tickets/:id" element={<TicketDetail />} />
                   <Route path="customers" element={<Customers />} />
                   <Route path="assets" element={<Assets />} />
                   <Route path="*" element={<NotFound />} />

@@ -33,7 +33,7 @@ The project is in active development. This README describes only what exists tod
 - Multi-tenant isolation by a `company` field on every document
 - Users: list, create, update and deactivate (super_admin manages admins and agents, admin manages agents, nobody deactivates themselves); an agent's linked customers can be replaced in a single update, only with customers of the same company
 - Customers: list (with the number of unresolved tickets), read (admins also see the linked agents), create, update, deactivate, link and unlink agents
-- Assets: list, read, create, update and delete; each asset gets a client token (shown once, stored only as a SHA-256 hash, regenerable) for a public, rate-limited update route reserved for a future desktop client
+- Assets: list, read, create, update and delete, with the machine user (free text) and a responsible team member who must handle the asset's customer; each asset gets a client token (shown once, stored only as a SHA-256 hash, regenerable) for a public, rate-limited update route reserved for a future desktop client
 - Categories: two-level hierarchy per company with colour and default priority, case- and accent-insensitive unique names among siblings; every new company (and the seed) starts with a preset set. Admins create, rename and deactivate them
 - Ticket statistics (`GET /api/tickets/stats`) within the user's scope; "resolved today" uses the company's time zone (default `America/Sao_Paulo`)
 - Tickets: sequential number per company (atomic counter), server-side search (every term must match title, description, customer, requester, category or `#number`, ignoring accents and case), filters by status, priority, category (including subcategories), assignee and customer, counts per status, "assume", comments, rating, first-response and resolution timestamps (reopening clears the resolution and its rating)
@@ -51,7 +51,7 @@ The project is in active development. This README describes only what exists tod
 - Team page (admins only): members, roles, status and the customers each agent handles
 - Settings page: account details, password change (signs out the other sessions) and company name and time zone
 - Customers list with accent-insensitive search and a "new customer" modal; customer page with tickets, assets, linked agents, edit and deactivate
-- Assets grid with filters and a "new asset" modal
+- Assets grid with search and filters; create and edit modal with responsible member; the client token is shown once after creation or regeneration
 
 **Known limitations**
 

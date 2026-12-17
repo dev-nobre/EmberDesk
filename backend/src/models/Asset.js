@@ -32,6 +32,11 @@ const assetSchema = new mongoose.Schema(
       trim: true,
       default: null,
     },
+    responsible: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
     macAddress: {
       type: String,
       trim: true,

@@ -3,7 +3,7 @@ import { signIn, expectNoSeriousA11yViolations } from "./helpers";
 
 test("creates a ticket through the accessible modal", async ({ page }) => {
   await signIn(page);
-  await page.getByRole("link", { name: "Tickets" }).click();
+  await page.getByRole("link", { name: "Tickets", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Tickets" })).toBeVisible();
   await expectNoSeriousA11yViolations(page);
 

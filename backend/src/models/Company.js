@@ -14,6 +14,10 @@ const companySchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    timezone: {
+      type: String,
+      default: "America/Sao_Paulo",
+    },
     active: {
       type: Boolean,
       default: true,

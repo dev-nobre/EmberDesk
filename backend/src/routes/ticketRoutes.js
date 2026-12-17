@@ -9,6 +9,7 @@ import {
   addComment,
   deleteTicket,
 } from "../controllers/ticketController.js";
+import { getTicketStats } from "../controllers/ticketStatsController.js";
 import { protect, restrictTo } from "../middleware/authMiddleware.js";
 import { validate } from "../middleware/validate.js";
 import {
@@ -25,6 +26,7 @@ const router = express.Router();
 router.use(protect);
 
 router.get("/", validate(listTicketsSchema), listTickets);
+router.get("/stats", getTicketStats);
 router.post("/", validate(createTicketSchema), createTicket);
 router.get("/:id", validate(ticketIdSchema), getTicket);
 router.patch("/:id", validate(updateTicketSchema), updateTicket);

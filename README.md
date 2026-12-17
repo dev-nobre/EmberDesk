@@ -33,6 +33,7 @@ The project is in active development. This README describes only what exists tod
 - Customers: list, read, create, update, link and unlink agents
 - Assets: list, read, create, update and delete; each asset gets a client token (shown once, stored only as a SHA-256 hash, regenerable) for a public, rate-limited update route reserved for a future desktop client
 - Categories: two-level hierarchy per company with colour and default priority, case- and accent-insensitive unique names among siblings; every new company (and the seed) starts with a preset set. Admins create, rename and deactivate them
+- Ticket statistics (`GET /api/tickets/stats`) within the user's scope; "resolved today" uses the company's time zone (default `America/Sao_Paulo`)
 - Tickets: sequential number per company (atomic counter), server-side search (every term must match title, description, customer, requester, category or `#number`, ignoring accents and case), filters by status, priority, category (including subcategories), assignee and customer, counts per status, "assume", comments, rating, first-response and resolution timestamps (reopening clears the resolution and its rating)
 
 **Frontend**
@@ -42,7 +43,7 @@ The project is in active development. This README describes only what exists tod
 - Keyboard and screen-reader basics: labelled fields, skip link, visible focus, focus-trapped modal, reduced motion
 
 - Login page
-- Dashboard with recent tickets
+- Dashboard with clickable statistic cards (open, in progress, resolved today, unassigned, assigned to me, critical, average first response) and recent tickets
 - Tickets list with status tabs and counts, search and filters kept in the URL, category column, and a "new ticket" modal with two-level category, suggested priority and optional asset of the selected customer
 - Ticket detail page: properties, assume, comments and rating
 - Customers list with local search and a "new customer" modal
@@ -169,7 +170,7 @@ npm run dev
 - [x] Cookie-based session (`HttpOnly`)
 - [x] Hierarchical ticket categories with default priority
 - [x] Ticket detail page and server-side search
-- [ ] Dashboard statistics ("resolved today")
+- [x] Dashboard statistics ("resolved today")
 - [ ] Team management, branches and groups
 - [ ] Knowledge base with Markdown editor
 - [ ] Reports and notifications

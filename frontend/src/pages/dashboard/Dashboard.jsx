@@ -1,362 +1,197 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { Ticket, CheckCircle, Clock, AlertCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  AlertCircle,
+  CheckCircle,
+  Clock,
+  Flame,
+  Inbox,
+  Ticket,
+  Timer,
+  UserCheck,
+} from "lucide-react";
 import Topbar from "../../components/layout/Topbar";
-import api from "../../services/api";
 import Avatar from "../../components/ui/Avatar";
+import Spinner from "../../components/ui/Spinner";
+import EmptyState from "../../components/ui/EmptyState";
+import { Table, TableMessage } from "../../components/ui/Table";
+import StatCard from "../../components/dashboard/StatCard";
 import {
   StatusBadge,
   PriorityBadge,
 } from "../../components/tickets/TicketBadges";
+import { formatDuration, timeAgo } from "../../utils/formatDate";
+import api from "../../services/api";
 
-function StatCard({ icon: Icon, label, value, color, sub }) {
-  return (
-    <div
-      style={{
-        backgroundColor: "var(--color-surface)",
-        border: "1px solid var(--color-border)",
-        borderRadius: "12px",
-        padding: "20px 24px",
-        display: "flex",
-        alignItems: "flex-start",
-        gap: "16px",
-        flex: 1,
-      }}
-    >
-      <div
-        style={{
-          width: "40px",
-          height: "40px",
-          borderRadius: "10px",
-          backgroundColor: `${color}18`,
-          border: `1px solid ${color}30`,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexShrink: 0,
-        }}
-      >
-        <Icon size={18} color={color} strokeWidth={1.8} />
-      </div>
-      <div>
-        <p
-          style={{
-            fontSize: "13px",
-            color: "var(--color-text-secondary)",
-            marginBottom: "4px",
-          }}
-        >
-          {label}
-        </p>
-        <p
-          style={{
-            fontSize: "28px",
-            fontWeight: "700",
-            color: color,
-            lineHeight: 1,
-          }}
-        >
-          {value}
-        </p>
-        {sub && (
-          <p
-            style={{
-              fontSize: "12px",
-              color: "var(--color-text-secondary)",
-              marginTop: "4px",
-            }}
-          >
-            {sub}
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
+const columns = ["#", "Title", "Status", "Priority", "Assignee", "Updated"];
 
 export default function Dashboard() {
-  const [tickets, setTickets] = useState([]);
-  const [stats, setStats] = useState({
-    total: 0,
-    open: 0,
-    in_progress: 0,
-    resolved: 0,
-  });
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState({ loaded: false, stats: {}, tickets: [] });
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const { data } = await api.get("/tickets?limit=8");
-        setTickets(data.tickets);
-        const all = data.tickets;
-        setStats({
-          total: data.total,
-          open: all.filter((t) => t.status === "open").length,
-          in_progress: all.filter((t) => t.status === "in_progress").length,
-          resolved: all.filter((t) => t.status === "resolved").length,
+    let cancelled = false;
+    Promise.all([api.get("/tickets/stats"), api.get("/tickets?limit=8")])
+      .then(([stats, recent]) => {
+        if (cancelled) return;
+        setData({
+          loaded: true,
+          stats: stats.data,
+          tickets: recent.data.tickets,
         });
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
+      })
+      .catch(() => {
+        if (!cancelled) setData((current) => ({ ...current, loaded: true }));
+      });
+    return () => {
+      cancelled = true;
     };
-    fetchData();
   }, []);
 
-  const formatDate = (dateStr) => {
-    const diff = Math.floor(
-      (new Date().getTime() - new Date(dateStr).getTime()) / 60000,
-    );
-    if (diff < 60) return `${diff}m ago`;
-    if (diff < 1440) return `${Math.floor(diff / 60)}h ago`;
-    return `${Math.floor(diff / 1440)}d ago`;
-  };
+  const { loaded, stats, tickets } = data;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
+    <div className="flex h-screen flex-col">
       <Topbar
         title="Dashboard"
         subtitle="Overview of your helpdesk performance and ticket activity."
       />
-      <main
-        style={{
-          flex: 1,
-          padding: "28px",
-          overflowY: "auto",
-          display: "flex",
-          flexDirection: "column",
-          gap: "24px",
-        }}
-      >
-        {/* Stat cards */}
-        <div style={{ display: "flex", gap: "16px" }}>
+
+      <main className="flex flex-1 flex-col gap-6 overflow-y-auto p-7">
+        <section
+          aria-label="Ticket statistics"
+          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        >
           <StatCard
             icon={Ticket}
             label="Total Tickets"
             value={stats.total}
-            color="#94a3b8"
             sub="All time"
+            tone="neutral"
+            to="/tickets"
           />
           <StatCard
             icon={AlertCircle}
             label="Open"
             value={stats.open}
-            color="#ef4444"
             sub="Needs attention"
+            tone="danger"
+            to="/tickets?status=open"
           />
           <StatCard
             icon={Clock}
             label="In Progress"
             value={stats.in_progress}
-            color="#eab308"
             sub="Being handled"
+            tone="warning"
+            to="/tickets?status=in_progress"
           />
           <StatCard
             icon={CheckCircle}
-            label="Resolved"
-            value={stats.resolved}
-            color="#22c55e"
-            sub="Completed"
+            label="Resolved Today"
+            value={stats.resolvedToday}
+            sub={`${stats.resolved ?? 0} resolved in total`}
+            tone="success"
+            to="/tickets?status=resolved"
           />
-        </div>
+          <StatCard
+            icon={Inbox}
+            label="Unassigned"
+            value={stats.unassigned}
+            sub="Waiting for someone"
+            tone="brand"
+            to="/tickets?assignedTo=none"
+          />
+          <StatCard
+            icon={UserCheck}
+            label="Assigned to Me"
+            value={stats.mine}
+            sub="Not resolved yet"
+            tone="neutral"
+            to="/tickets?assignedTo=me"
+          />
+          <StatCard
+            icon={Flame}
+            label="Critical"
+            value={stats.critical}
+            sub="Not resolved yet"
+            tone="danger"
+            to="/tickets?priority=critical"
+          />
+          <StatCard
+            icon={Timer}
+            label="Avg. First Response"
+            value={formatDuration(stats.firstResponseMinutes)}
+            sub="Across answered tickets"
+            tone="neutral"
+          />
+        </section>
 
-        {/* Recent tickets */}
-        <div
-          style={{
-            backgroundColor: "var(--color-surface)",
-            border: "1px solid var(--color-border)",
-            borderRadius: "12px",
-            overflow: "hidden",
-          }}
-        >
-          <div
-            style={{
-              padding: "18px 24px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              borderBottom: "1px solid var(--color-border)",
-            }}
-          >
-            <h2
-              style={{
-                fontSize: "15px",
-                fontWeight: "600",
-                color: "var(--color-text-primary)",
-              }}
-            >
+        <section aria-labelledby="recent-title" className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h2 id="recent-title" className="text-[15px] font-semibold text-fg">
               Recent Tickets
             </h2>
-            <button
-              onClick={() => navigate("/tickets")}
-              style={{
-                fontSize: "13px",
-                color: "var(--color-orange-primary)",
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                padding: 0,
-              }}
+            <Link
+              to="/tickets"
+              className="text-[13px] text-brand hover:underline"
             >
               View all tickets →
-            </button>
+            </Link>
           </div>
 
-          {loading ? (
-            <div
-              style={{
-                padding: "40px",
-                textAlign: "center",
-                color: "var(--color-text-secondary)",
-                fontSize: "14px",
-              }}
-            >
-              Loading...
-            </div>
-          ) : tickets.length === 0 ? (
-            <div
-              style={{
-                padding: "40px",
-                textAlign: "center",
-                color: "var(--color-text-secondary)",
-                fontSize: "14px",
-              }}
-            >
-              No tickets yet. Create your first one!
-            </div>
-          ) : (
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead>
-                <tr style={{ borderBottom: "1px solid var(--color-border)" }}>
-                  {[
-                    "ID",
-                    "Title",
-                    "Status",
-                    "Priority",
-                    "Assignee",
-                    "Updated",
-                  ].map((h) => (
-                    <th
-                      key={h}
-                      style={{
-                        padding: "11px 24px",
-                        textAlign: "left",
-                        fontSize: "12px",
-                        fontWeight: "500",
-                        color: "var(--color-text-secondary)",
-                        letterSpacing: "0.05em",
-                        textTransform: "uppercase",
-                      }}
+          <Table caption="Recent tickets" columns={columns}>
+            {!loaded ? (
+              <TableMessage colSpan={columns.length}>
+                <Spinner />
+              </TableMessage>
+            ) : tickets.length === 0 ? (
+              <TableMessage colSpan={columns.length}>
+                <EmptyState title="No tickets yet." />
+              </TableMessage>
+            ) : (
+              tickets.map((ticket) => (
+                <tr
+                  key={ticket._id}
+                  onClick={() => navigate(`/tickets/${ticket._id}`)}
+                  className="cursor-pointer transition-colors hover:bg-white/[0.03]"
+                >
+                  <td className="px-5 py-3.5 font-mono text-[13px] text-muted">
+                    #{ticket.number}
+                  </td>
+                  <td className="max-w-72 px-5 py-3.5">
+                    <Link
+                      to={`/tickets/${ticket._id}`}
+                      onClick={(event) => event.stopPropagation()}
+                      className="block truncate text-sm font-medium text-fg hover:text-brand"
                     >
-                      {h}
-                    </th>
-                  ))}
+                      {ticket.title}
+                    </Link>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <StatusBadge status={ticket.status} />
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <PriorityBadge priority={ticket.priority} />
+                  </td>
+                  <td className="px-5 py-3.5">
+                    {ticket.assignedTo ? (
+                      <span className="flex items-center gap-2 text-[13px] text-fg">
+                        <Avatar name={ticket.assignedTo.name} tone="brand" />
+                        {ticket.assignedTo.name}
+                      </span>
+                    ) : (
+                      <span className="text-[13px] text-muted">Unassigned</span>
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap px-5 py-3.5 text-[13px] text-muted">
+                    {timeAgo(ticket.updatedAt)}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {tickets.map((ticket, i) => (
-                  <tr
-                    key={ticket._id}
-                    onClick={() => navigate(`/tickets/${ticket._id}`)}
-                    style={{
-                      borderBottom:
-                        i < tickets.length - 1
-                          ? "1px solid var(--color-border)"
-                          : "none",
-                      cursor: "pointer",
-                      transition: "background-color 0.15s",
-                    }}
-                    onMouseEnter={(e) =>
-                      (e.currentTarget.style.backgroundColor =
-                        "rgba(255,255,255,0.03)")
-                    }
-                    onMouseLeave={(e) =>
-                      (e.currentTarget.style.backgroundColor = "transparent")
-                    }
-                  >
-                    <td
-                      style={{
-                        padding: "14px 24px",
-                        fontSize: "13px",
-                        color: "var(--color-text-secondary)",
-                        fontFamily: "monospace",
-                      }}
-                    >
-                      #{ticket.number}
-                    </td>
-                    <td
-                      style={{
-                        padding: "14px 24px",
-                        fontSize: "14px",
-                        color: "var(--color-text-primary)",
-                        fontWeight: "500",
-                        maxWidth: "280px",
-                      }}
-                    >
-                      <div
-                        style={{
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {ticket.title}
-                      </div>
-                    </td>
-                    <td style={{ padding: "14px 24px" }}>
-                      <StatusBadge status={ticket.status} />
-                    </td>
-                    <td style={{ padding: "14px 24px" }}>
-                      <PriorityBadge priority={ticket.priority} />
-                    </td>
-                    <td style={{ padding: "14px 24px" }}>
-                      {ticket.assignedTo ? (
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "8px",
-                          }}
-                        >
-                          <Avatar name={ticket.assignedTo.name} tone="brand" />
-                          <span
-                            style={{
-                              fontSize: "13px",
-                              color: "var(--color-text-primary)",
-                            }}
-                          >
-                            {ticket.assignedTo.name}
-                          </span>
-                        </div>
-                      ) : (
-                        <span
-                          style={{
-                            fontSize: "13px",
-                            color: "var(--color-text-secondary)",
-                          }}
-                        >
-                          Unassigned
-                        </span>
-                      )}
-                    </td>
-                    <td
-                      style={{
-                        padding: "14px 24px",
-                        fontSize: "13px",
-                        color: "var(--color-text-secondary)",
-                      }}
-                    >
-                      {formatDate(ticket.updatedAt)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
+              ))
+            )}
+          </Table>
+        </section>
       </main>
     </div>
   );

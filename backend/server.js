@@ -1,15 +1,11 @@
 import "dotenv/config";
-import mongoose from "mongoose";
 import app from "./src/app.js";
 import { validateEnv } from "./src/config/env.js";
+import { connectDatabase } from "./src/config/database.js";
 
 const env = validateEnv();
 
-mongoose
-  .connect(env.MONGO_URI, {
-    serverSelectionTimeoutMS: 10000,
-    family: 4,
-  })
+connectDatabase(env.MONGO_URI)
   .then(() => {
     console.log("MongoDB conectado");
     app.listen(env.PORT, () =>

@@ -32,6 +32,13 @@ Este documento registra as decisões de segurança, os controles existentes e as
 - Categorias, responsável e ativo informados em um chamado são verificados na empresa do usuário; agente só pode ser responsável por chamados de clientes vinculados a ele.
 - Versões de dependências fixadas (`save-exact`).
 
+## Produção (Vercel)
+
+- Frontend e API no mesmo domínio; a API roda como Vercel Function reaproveitando uma conexão por instância.
+- Cabeçalhos do site estático em `vercel.json`: CSP restrita a `'self'` (estilos inline permitidos por causa de atributos `style`), `frame-ancestors 'none'`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` e `Permissions-Policy`. HSTS é aplicado pela Vercel.
+- O Atlas precisa aceitar `0.0.0.0/0` porque as funções não têm IP fixo; a proteção do banco passa a depender do usuário `readWrite` restrito e de uma senha longa.
+- `JWT_SECRET` de produção diferente do de desenvolvimento, definido só no painel da Vercel.
+
 ## Histórico de incidentes
 
 ### 2026-12: `.env` e `node_modules` no histórico público
@@ -44,6 +51,7 @@ Este documento registra as decisões de segurança, os controles existentes e as
 ## Limitações conhecidas
 
 - Os testes cobrem autenticação, papéis, isolamento entre empresas (chamados, clientes, ativos, usuários e categorias), sessão, validação e fluxo de chamados, mas não substituem um pentest.
+- Na Vercel, os limites de tentativas (rate limit) ficam na memória de cada instância e não são compartilhados; a proteção contra força bruta é mais fraca que num servidor único. Um armazenamento compartilhado (ex.: Redis) resolveria.
 - A busca usa expressão regular sobre um campo desnormalizado; em volumes grandes ela pode ficar lenta e deverá migrar para um índice de texto.
 
 ## Plano de resposta a incidentes (rascunho)

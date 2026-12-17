@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
+import { useTranslation } from "../../hooks/useTranslation";
 
 const focusableSelector =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export default function Modal({ title, onClose, children }) {
   const titleId = useId();
+  const { t } = useTranslation();
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -65,10 +67,10 @@ export default function Modal({ title, onClose, children }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("common.close")}
             className="cursor-pointer rounded-md p-1 text-muted hover:text-fg"
           >
-            <X size={18} />
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
         {children}

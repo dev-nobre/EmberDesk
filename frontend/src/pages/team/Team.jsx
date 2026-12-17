@@ -9,17 +9,16 @@ import EmptyState from "../../components/ui/EmptyState";
 import { Table, TableMessage } from "../../components/ui/Table";
 import UserFormModal from "../../components/team/UserFormModal";
 import { useAuth } from "../../hooks/useAuth";
-import {
-  MANAGEABLE_ROLES,
-  ROLE_LABELS,
-  isAdminRole,
-} from "../../constants/roles";
+import { MANAGEABLE_ROLES, isAdminRole } from "../../constants/roles";
 import api from "../../services/api";
+import { useTranslation } from "../../hooks/useTranslation";
 
-const columns = ["Member", "Role", "Customers", "Status", ""];
+const columnKeys = ["member", "role", "customers", "status"];
 
 export default function Team() {
   const { user: actor } = useAuth();
+  const { t } = useTranslation();
+  const columns = [...columnKeys.map((key) => t(`team.columns.${key}`)), ""];
   const [reloadCount, setReloadCount] = useState(0);
   const [result, setResult] = useState({ key: null, users: [], customers: [] });
   const [modal, setModal] = useState(null);
@@ -61,10 +60,10 @@ export default function Team() {
   if (!allowed) {
     return (
       <div className="flex h-screen flex-col">
-        <Topbar title="Team" />
+        <Topbar title={t("team.title")} />
         <EmptyState
-          title="Only admins can manage the team."
-          description="Ask an admin if you need access changes."
+          title={t("team.noAccess")}
+          description={t("team.noAccessHint")}
         />
       </div>
     );
@@ -72,27 +71,24 @@ export default function Team() {
 
   return (
     <div className="flex h-screen flex-col">
-      <Topbar
-        title="Team"
-        subtitle="Members, roles and the customers they handle."
-      />
+      <Topbar title={t("team.title")} subtitle={t("team.subtitle")} />
 
       <main className="flex flex-1 flex-col gap-5 overflow-y-auto p-7">
         <div className="flex justify-end">
           <Button onClick={() => setModal({ user: null })}>
             <Plus size={16} aria-hidden="true" />
-            New Member
+            {t("team.new")}
           </Button>
         </div>
 
-        <Table caption="Team members" columns={columns}>
+        <Table caption={t("team.members")} columns={columns}>
           {loading ? (
             <TableMessage colSpan={columns.length}>
               <Spinner />
             </TableMessage>
           ) : users.length === 0 ? (
             <TableMessage colSpan={columns.length}>
-              <EmptyState title="No members found." />
+              <EmptyState title={t("team.empty")} />
             </TableMessage>
           ) : (
             users.map((member) => (
@@ -104,7 +100,7 @@ export default function Team() {
                       <span className="text-sm font-medium text-fg">
                         {member.name}
                         {member._id === actor._id && (
-                          <span className="text-muted"> (you)</span>
+                          <span className="text-muted"> {t("team.you")}</span>
                         )}
                       </span>
                       <span className="text-[13px] text-muted">
@@ -114,16 +110,16 @@ export default function Team() {
                   </div>
                 </td>
                 <td className="px-5 py-3.5 text-[13px] text-fg">
-                  {ROLE_LABELS[member.role]}
+                  {t(`roles.${member.role}`)}
                 </td>
                 <td className="px-5 py-3.5 text-[13px] text-muted">
                   {member.role === "agent"
-                    ? `${member.customers.length} linked`
-                    : "All"}
+                    ? t("team.linked", { count: member.customers.length })
+                    : t("team.allCustomers")}
                 </td>
                 <td className="px-5 py-3.5">
                   <Badge tone={member.active ? "success" : "neutral"}>
-                    {member.active ? "Active" : "Inactive"}
+                    {member.active ? t("common.active") : t("common.inactive")}
                   </Badge>
                 </td>
                 <td className="px-5 py-3.5 text-right">
@@ -132,9 +128,9 @@ export default function Team() {
                       variant="ghost"
                       size="sm"
                       onClick={() => setModal({ user: member })}
-                      aria-label={`Edit ${member.name}`}
+                      aria-label={t("team.editNamed", { name: member.name })}
                     >
-                      Edit
+                      {t("common.edit")}
                     </Button>
                   )}
                 </td>

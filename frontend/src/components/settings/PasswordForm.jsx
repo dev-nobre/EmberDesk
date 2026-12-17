@@ -4,6 +4,7 @@ import { useToast } from "../../hooks/useToast";
 import Input from "../ui/Input";
 import Button from "../ui/Button";
 import FormError from "../ui/FormError";
+import { useTranslation } from "../../hooks/useTranslation";
 
 const empty = { currentPassword: "", newPassword: "", confirmation: "" };
 
@@ -12,6 +13,7 @@ export default function PasswordForm() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const showToast = useToast();
+  const { t } = useTranslation();
 
   const update = (field) => (event) =>
     setForm((current) => ({ ...current, [field]: event.target.value }));
@@ -20,7 +22,7 @@ export default function PasswordForm() {
     event.preventDefault();
     setError("");
     if (form.newPassword !== form.confirmation) {
-      setError("The new passwords do not match.");
+      setError(t("settings.password.mismatch"));
       return;
     }
 
@@ -31,10 +33,10 @@ export default function PasswordForm() {
         newPassword: form.newPassword,
       });
       setForm(empty);
-      showToast("Password changed. Other sessions were signed out.");
+      showToast(t("settings.password.changed"));
     } catch (requestError) {
       setError(
-        requestError.response?.data?.message ?? "Could not change the password",
+        requestError.response?.data?.message ?? t("settings.password.error"),
       );
     } finally {
       setSaving(false);
@@ -49,15 +51,15 @@ export default function PasswordForm() {
     >
       <div>
         <h2 id="password-title" className="text-[15px] font-semibold text-fg">
-          Password
+          {t("settings.password.title")}
         </h2>
         <p className="mt-1 text-[13px] text-muted">
-          Changing it signs out every other session of your account.
+          {t("settings.password.text")}
         </p>
       </div>
       <FormError>{error}</FormError>
       <Input
-        label="Current password"
+        label={t("settings.password.current")}
         type="password"
         required
         autoComplete="current-password"
@@ -65,7 +67,7 @@ export default function PasswordForm() {
         onChange={update("currentPassword")}
       />
       <Input
-        label="New password"
+        label={t("settings.password.new")}
         type="password"
         required
         minLength={10}
@@ -73,10 +75,10 @@ export default function PasswordForm() {
         autoComplete="new-password"
         value={form.newPassword}
         onChange={update("newPassword")}
-        hint="At least 10 characters. A long passphrase is easier to remember."
+        hint={t("settings.password.newHint")}
       />
       <Input
-        label="Confirm new password"
+        label={t("settings.password.confirm")}
         type="password"
         required
         minLength={10}
@@ -87,7 +89,7 @@ export default function PasswordForm() {
       />
       <div className="flex justify-end">
         <Button type="submit" disabled={saving}>
-          {saving ? "Saving..." : "Change password"}
+          {saving ? t("common.saving") : t("settings.password.submit")}
         </Button>
       </div>
     </form>

@@ -3,8 +3,10 @@ import Avatar from "../ui/Avatar";
 import Button from "../ui/Button";
 import Textarea from "../ui/Textarea";
 import { formatDateTime } from "../../utils/formatDate";
+import { useTranslation } from "../../hooks/useTranslation";
 
 export default function TicketComments({ comments, onAdd }) {
+  const { t, locale } = useTranslation();
   const [body, setBody] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -19,11 +21,11 @@ export default function TicketComments({ comments, onAdd }) {
   return (
     <section aria-labelledby="comments-title" className="flex flex-col gap-4">
       <h2 id="comments-title" className="text-sm font-semibold text-fg">
-        Comments ({comments.length})
+        {t("tickets.comments.title", { count: comments.length })}
       </h2>
 
       {comments.length === 0 ? (
-        <p className="text-[13px] text-muted">No comments yet.</p>
+        <p className="text-[13px] text-muted">{t("tickets.comments.empty")}</p>
       ) : (
         <ol className="flex flex-col gap-3">
           {comments.map((comment) => (
@@ -37,7 +39,7 @@ export default function TicketComments({ comments, onAdd }) {
                   <span className="font-medium text-fg">
                     {comment.author?.name}
                   </span>{" "}
-                  · {formatDateTime(comment.createdAt)}
+                  · {formatDateTime(comment.createdAt, locale)}
                 </p>
                 <p className="text-sm break-words whitespace-pre-wrap text-fg">
                   {comment.body}
@@ -50,17 +52,19 @@ export default function TicketComments({ comments, onAdd }) {
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <Textarea
-          label="Add a comment"
+          label={t("tickets.comments.add")}
           required
           rows={3}
           maxLength={5000}
           value={body}
           onChange={(event) => setBody(event.target.value)}
-          hint="Do not include passwords or sensitive personal data."
+          hint={t("common.sensitiveHint")}
         />
         <div className="flex justify-end">
           <Button type="submit" disabled={saving || !body.trim()}>
-            {saving ? "Sending..." : "Comment"}
+            {saving
+              ? t("tickets.comments.sending")
+              : t("tickets.comments.submit")}
           </Button>
         </div>
       </form>

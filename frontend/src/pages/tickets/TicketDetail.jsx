@@ -14,6 +14,7 @@ import TicketComments from "../../components/tickets/TicketComments";
 import TicketRating from "../../components/tickets/TicketRating";
 import { useToast } from "../../hooks/useToast";
 import { formatDateTime } from "../../utils/formatDate";
+import { useTranslation } from "../../hooks/useTranslation";
 import api from "../../services/api";
 
 function Info({ label, children }) {
@@ -29,6 +30,7 @@ export default function TicketDetail() {
   const { id } = useParams();
   const [result, setResult] = useState({ key: null, ticket: null });
   const showToast = useToast();
+  const { t, locale } = useTranslation();
 
   const loading = result.key !== id;
   const { ticket } = result;
@@ -56,10 +58,7 @@ export default function TicketDetail() {
       showToast(message);
       return data;
     } catch (error) {
-      showToast(
-        error.response?.data?.message ?? "Something went wrong",
-        "error",
-      );
+      showToast(error.response?.data?.message ?? t("common.error"), "error");
       return null;
     }
   };
@@ -67,7 +66,7 @@ export default function TicketDetail() {
   const update = async (changes) => {
     const data = await request(
       () => api.patch(`/tickets/${id}`, changes),
-      "Ticket updated",
+      t("tickets.detail.updated"),
     );
     if (data) replaceTicket(data);
   };
@@ -75,7 +74,7 @@ export default function TicketDetail() {
   const assume = async () => {
     const data = await request(
       () => api.post(`/tickets/${id}/assume`),
-      "You are now handling this ticket",
+      t("tickets.detail.assumed"),
     );
     if (data) replaceTicket(data);
   };
@@ -83,7 +82,7 @@ export default function TicketDetail() {
   const addComment = async (body) => {
     const comment = await request(
       () => api.post(`/tickets/${id}/comments`, { body }),
-      "Comment added",
+      t("tickets.detail.commentAdded"),
     );
     if (!comment) return false;
     const { data } = await api.get(`/tickets/${id}`);
@@ -94,7 +93,7 @@ export default function TicketDetail() {
   const rate = async (rating) => {
     const data = await request(
       () => api.post(`/tickets/${id}/rate`, rating),
-      "Thanks for the rating",
+      t("tickets.detail.rated"),
     );
     if (data) replaceTicket({ ...ticket, rating: data.rating });
   };
@@ -110,12 +109,12 @@ export default function TicketDetail() {
   if (!ticket) {
     return (
       <div className="flex h-screen flex-col">
-        <Topbar title="Ticket" />
+        <Topbar title={t("tickets.detail.title")} />
         <EmptyState
-          title="Ticket not found."
+          title={t("tickets.detail.notFound")}
           action={
             <Link to="/tickets" className="text-sm text-brand hover:underline">
-              Back to tickets
+              {t("tickets.detail.back")}
             </Link>
           }
         />
@@ -127,7 +126,10 @@ export default function TicketDetail() {
     <div className="flex h-screen flex-col">
       <Topbar
         title={`#${ticket.number} ${ticket.title}`}
-        subtitle={`Opened by ${ticket.createdBy?.name} on ${formatDateTime(ticket.createdAt)}`}
+        subtitle={t("tickets.detail.openedBy", {
+          name: ticket.createdBy?.name,
+          date: formatDateTime(ticket.createdAt, locale),
+        })}
       />
 
       <main className="flex flex-1 flex-col gap-5 overflow-y-auto p-7">
@@ -136,7 +138,7 @@ export default function TicketDetail() {
           className="flex w-fit items-center gap-1.5 text-[13px] text-muted hover:text-fg"
         >
           <ArrowLeft size={14} aria-hidden="true" />
-          All tickets
+          {t("tickets.detail.all")}
         </Link>
 
         <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
@@ -151,16 +153,24 @@ export default function TicketDetail() {
                 {ticket.description}
               </p>
               <dl className="grid grid-cols-2 gap-3 border-t border-line pt-4 sm:grid-cols-3">
-                <Info label="Customer">{ticket.customer?.name}</Info>
-                <Info label="Asset">{ticket.asset?.name ?? "—"}</Info>
-                <Info label="Requester">{ticket.createdBy?.name}</Info>
-                <Info label="First response">
+                <Info label={t("tickets.detail.customer")}>
+                  {ticket.customer?.name}
+                </Info>
+                <Info label={t("tickets.detail.asset")}>
+                  {ticket.asset?.name ?? "—"}
+                </Info>
+                <Info label={t("tickets.detail.requester")}>
+                  {ticket.createdBy?.name}
+                </Info>
+                <Info label={t("tickets.detail.firstResponse")}>
                   {ticket.firstResponseAt
-                    ? formatDateTime(ticket.firstResponseAt)
+                    ? formatDateTime(ticket.firstResponseAt, locale)
                     : "—"}
                 </Info>
-                <Info label="Resolved">
-                  {ticket.resolvedAt ? formatDateTime(ticket.resolvedAt) : "—"}
+                <Info label={t("tickets.detail.resolved")}>
+                  {ticket.resolvedAt
+                    ? formatDateTime(ticket.resolvedAt, locale)
+                    : "—"}
                 </Info>
               </dl>
             </section>

@@ -22,6 +22,7 @@ import { useCategories } from "../../hooks/useCategories";
 import { useCustomers } from "../../hooks/useCustomers";
 import { categoryOptions } from "../../utils/categories";
 import { formatDateTime } from "../../utils/formatDate";
+import { useTranslation } from "../../hooks/useTranslation";
 import api from "../../services/api";
 
 const LIMIT = 10;
@@ -33,23 +34,25 @@ const FILTERS = [
   "customer",
   "q",
 ];
-const columns = [
-  "#",
-  "Title",
-  "Category",
-  "Requester",
-  "Status",
-  "Priority",
-  "Assigned To",
-  "Date",
-];
-const assigneeOptions = [
-  { value: "me", label: "Assigned to me" },
-  { value: "none", label: "Unassigned" },
+const columnKeys = [
+  "number",
+  "title",
+  "category",
+  "requester",
+  "status",
+  "priority",
+  "assignee",
+  "date",
 ];
 
 export default function Tickets() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { t, locale } = useTranslation();
+  const columns = columnKeys.map((key) => t(`tickets.columns.${key}`));
+  const assigneeOptions = [
+    { value: "me", label: t("tickets.assignedToMe") },
+    { value: "none", label: t("common.unassigned") },
+  ];
   const [showModal, setShowModal] = useState(false);
   const [reloadCount, setReloadCount] = useState(0);
   const [result, setResult] = useState({
@@ -110,7 +113,7 @@ export default function Tickets() {
 
   return (
     <div className="flex h-screen flex-col">
-      <Topbar title="Tickets" subtitle="View and manage all support tickets." />
+      <Topbar title={t("tickets.title")} subtitle={t("tickets.subtitle")} />
 
       <main className="flex flex-1 flex-col gap-5 overflow-y-auto p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -121,40 +124,40 @@ export default function Tickets() {
               onSearch={(q) => setParams({ q })}
             />
             <Select
-              aria-label="Filter by priority"
+              aria-label={t("tickets.filterPriority")}
               value={filters.priority}
               onChange={changeFilter("priority")}
-              placeholder="All Priorities"
-              options={toOptions(TICKET_PRIORITY)}
+              placeholder={t("tickets.allPriorities")}
+              options={toOptions(TICKET_PRIORITY, t, "ticketPriority")}
             />
             <Select
-              aria-label="Filter by category"
+              aria-label={t("tickets.filterCategory")}
               value={filters.category}
               onChange={changeFilter("category")}
-              placeholder="All Categories"
+              placeholder={t("tickets.allCategories")}
               options={categoryOptions(categories)}
             />
             <Select
-              aria-label="Filter by customer"
+              aria-label={t("tickets.filterCustomer")}
               value={filters.customer}
               onChange={changeFilter("customer")}
-              placeholder="All Customers"
+              placeholder={t("tickets.allCustomers")}
               options={customers.map((customer) => ({
                 value: customer._id,
                 label: customer.name,
               }))}
             />
             <Select
-              aria-label="Filter by assignee"
+              aria-label={t("tickets.filterAssignee")}
               value={filters.assignedTo}
               onChange={changeFilter("assignedTo")}
-              placeholder="Anyone"
+              placeholder={t("tickets.anyone")}
               options={assigneeOptions}
             />
           </div>
           <Button onClick={() => setShowModal(true)}>
             <Plus size={16} aria-hidden="true" />
-            New Ticket
+            {t("tickets.new")}
           </Button>
         </div>
 
@@ -165,7 +168,7 @@ export default function Tickets() {
         />
 
         <Table
-          caption="Tickets"
+          caption={t("tickets.title")}
           columns={columns}
           footer={
             <Pagination
@@ -173,7 +176,6 @@ export default function Tickets() {
               pages={pages}
               total={total}
               limit={LIMIT}
-              noun="tickets"
               onChange={(next) => setParams({ page: String(next) })}
             />
           }
@@ -184,7 +186,7 @@ export default function Tickets() {
             </TableMessage>
           ) : tickets.length === 0 ? (
             <TableMessage colSpan={columns.length}>
-              <EmptyState title="No tickets found." />
+              <EmptyState title={t("tickets.empty")} />
             </TableMessage>
           ) : (
             tickets.map((ticket) => (
@@ -231,11 +233,13 @@ export default function Tickets() {
                       </span>
                     </div>
                   ) : (
-                    <span className="text-[13px] text-muted">Unassigned</span>
+                    <span className="text-[13px] text-muted">
+                      {t("common.unassigned")}
+                    </span>
                   )}
                 </td>
                 <td className="whitespace-nowrap px-5 py-3.5 text-[13px] text-muted">
-                  {formatDateTime(ticket.createdAt)}
+                  {formatDateTime(ticket.createdAt, locale)}
                 </td>
               </tr>
             ))

@@ -14,10 +14,12 @@ import { isAdminRole } from "../../constants/roles";
 import { toOptions } from "../../constants/tickets";
 import { matchesQuery } from "../../utils/search";
 import api from "../../services/api";
+import { useTranslation } from "../../hooks/useTranslation";
 
 export default function Assets() {
   const { user } = useAuth();
   const customers = useCustomers();
+  const { t } = useTranslation();
   const [reloadCount, setReloadCount] = useState(0);
   const [result, setResult] = useState({ key: null, assets: [] });
   const [filters, setFilters] = useState({
@@ -70,10 +72,7 @@ export default function Assets() {
 
   return (
     <div className="flex h-screen flex-col">
-      <Topbar
-        title="Assets"
-        subtitle="Equipment of your customers and who looks after it."
-      />
+      <Topbar title={t("assets.title")} subtitle={t("assets.subtitle")} />
 
       <main className="flex flex-1 flex-col gap-5 overflow-y-auto p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -86,32 +85,32 @@ export default function Assets() {
               />
               <input
                 type="search"
-                aria-label="Search assets"
+                aria-label={t("assets.search")}
                 value={filters.q}
                 onChange={update("q")}
-                placeholder="Search by name, serial, user or customer"
+                placeholder={t("assets.searchPlaceholder")}
                 className="w-72 rounded-lg border border-line bg-surface py-2 pr-3 pl-9 text-[13px] text-fg outline-none placeholder:text-muted focus:border-brand"
               />
             </div>
             <Select
-              aria-label="Filter by type"
+              aria-label={t("assets.filterType")}
               value={filters.type}
               onChange={update("type")}
-              placeholder="All Types"
-              options={toOptions(ASSET_TYPE)}
+              placeholder={t("assets.allTypes")}
+              options={toOptions(ASSET_TYPE, t, "assetType")}
             />
             <Select
-              aria-label="Filter by status"
+              aria-label={t("assets.filterStatus")}
               value={filters.status}
               onChange={update("status")}
-              placeholder="All Statuses"
-              options={toOptions(ASSET_STATUS)}
+              placeholder={t("assets.allStatuses")}
+              options={toOptions(ASSET_STATUS, t, "assetStatus")}
             />
             <Select
-              aria-label="Filter by customer"
+              aria-label={t("assets.filterCustomer")}
               value={filters.customer}
               onChange={update("customer")}
-              placeholder="All Customers"
+              placeholder={t("assets.allCustomers")}
               options={customers.map((customer) => ({
                 value: customer._id,
                 label: customer.name,
@@ -121,7 +120,7 @@ export default function Assets() {
           {admin && (
             <Button onClick={() => setModal({ asset: null })}>
               <Plus size={16} aria-hidden="true" />
-              New Asset
+              {t("assets.new")}
             </Button>
           )}
         </div>
@@ -129,7 +128,7 @@ export default function Assets() {
         {loading ? (
           <Spinner />
         ) : visible.length === 0 ? (
-          <EmptyState title="No assets found." />
+          <EmptyState title={t("assets.empty")} />
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {visible.map((asset) => (

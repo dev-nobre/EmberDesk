@@ -21,13 +21,23 @@ import {
   PriorityBadge,
 } from "../../components/tickets/TicketBadges";
 import { formatDuration, timeAgo } from "../../utils/formatDate";
+import { useTranslation } from "../../hooks/useTranslation";
 import api from "../../services/api";
 
-const columns = ["#", "Title", "Status", "Priority", "Assignee", "Updated"];
+const columnKeys = [
+  "number",
+  "title",
+  "status",
+  "priority",
+  "assignee",
+  "updated",
+];
 
 export default function Dashboard() {
   const [data, setData] = useState({ loaded: false, stats: {}, tickets: [] });
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const columns = columnKeys.map((key) => t(`tickets.columns.${key}`));
 
   useEffect(() => {
     let cancelled = false;
@@ -52,77 +62,76 @@ export default function Dashboard() {
 
   return (
     <div className="flex h-screen flex-col">
-      <Topbar
-        title="Dashboard"
-        subtitle="Overview of your helpdesk performance and ticket activity."
-      />
+      <Topbar title={t("dashboard.title")} subtitle={t("dashboard.subtitle")} />
 
       <main className="flex flex-1 flex-col gap-6 overflow-y-auto p-7">
         <section
-          aria-label="Ticket statistics"
+          aria-label={t("dashboard.statistics")}
           className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
         >
           <StatCard
             icon={Ticket}
-            label="Total Tickets"
+            label={t("dashboard.total")}
             value={stats.total}
-            sub="All time"
+            sub={t("dashboard.totalSub")}
             tone="neutral"
             to="/tickets"
           />
           <StatCard
             icon={AlertCircle}
-            label="Open"
+            label={t("dashboard.open")}
             value={stats.open}
-            sub="Needs attention"
+            sub={t("dashboard.openSub")}
             tone="danger"
             to="/tickets?status=open"
           />
           <StatCard
             icon={Clock}
-            label="In Progress"
+            label={t("dashboard.inProgress")}
             value={stats.in_progress}
-            sub="Being handled"
+            sub={t("dashboard.inProgressSub")}
             tone="warning"
             to="/tickets?status=in_progress"
           />
           <StatCard
             icon={CheckCircle}
-            label="Resolved Today"
+            label={t("dashboard.resolvedToday")}
             value={stats.resolvedToday}
-            sub={`${stats.resolved ?? 0} resolved in total`}
+            sub={t("dashboard.resolvedTodaySub", {
+              count: stats.resolved ?? 0,
+            })}
             tone="success"
             to="/tickets?status=resolved"
           />
           <StatCard
             icon={Inbox}
-            label="Unassigned"
+            label={t("dashboard.unassigned")}
             value={stats.unassigned}
-            sub="Waiting for someone"
+            sub={t("dashboard.unassignedSub")}
             tone="brand"
             to="/tickets?assignedTo=none"
           />
           <StatCard
             icon={UserCheck}
-            label="Assigned to Me"
+            label={t("dashboard.mine")}
             value={stats.mine}
-            sub="Not resolved yet"
+            sub={t("dashboard.pendingSub")}
             tone="neutral"
             to="/tickets?assignedTo=me"
           />
           <StatCard
             icon={Flame}
-            label="Critical"
+            label={t("dashboard.critical")}
             value={stats.critical}
-            sub="Not resolved yet"
+            sub={t("dashboard.pendingSub")}
             tone="danger"
             to="/tickets?priority=critical"
           />
           <StatCard
             icon={Timer}
-            label="Avg. First Response"
+            label={t("dashboard.firstResponse")}
             value={formatDuration(stats.firstResponseMinutes)}
-            sub="Across answered tickets"
+            sub={t("dashboard.firstResponseSub")}
             tone="neutral"
           />
         </section>
@@ -130,24 +139,24 @@ export default function Dashboard() {
         <section aria-labelledby="recent-title" className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <h2 id="recent-title" className="text-[15px] font-semibold text-fg">
-              Recent Tickets
+              {t("dashboard.recent")}
             </h2>
             <Link
               to="/tickets"
               className="text-[13px] text-brand hover:underline"
             >
-              View all tickets →
+              {t("dashboard.viewAll")}
             </Link>
           </div>
 
-          <Table caption="Recent tickets" columns={columns}>
+          <Table caption={t("dashboard.recent")} columns={columns}>
             {!loaded ? (
               <TableMessage colSpan={columns.length}>
                 <Spinner />
               </TableMessage>
             ) : tickets.length === 0 ? (
               <TableMessage colSpan={columns.length}>
-                <EmptyState title="No tickets yet." />
+                <EmptyState title={t("dashboard.noTickets")} />
               </TableMessage>
             ) : (
               tickets.map((ticket) => (
@@ -181,11 +190,13 @@ export default function Dashboard() {
                         {ticket.assignedTo.name}
                       </span>
                     ) : (
-                      <span className="text-[13px] text-muted">Unassigned</span>
+                      <span className="text-[13px] text-muted">
+                        {t("common.unassigned")}
+                      </span>
                     )}
                   </td>
                   <td className="whitespace-nowrap px-5 py-3.5 text-[13px] text-muted">
-                    {timeAgo(ticket.updatedAt)}
+                    {timeAgo(ticket.updatedAt, t)}
                   </td>
                 </tr>
               ))

@@ -32,6 +32,7 @@ The project is in active development. This README describes only what exists tod
 - Users: list, create, update and deactivate (super_admin manages admins and agents, admin manages agents, nobody deactivates themselves)
 - Customers: list, read, create, update, link and unlink agents
 - Assets: list, read, create, update and delete; each asset gets a client token (shown once, stored only as a SHA-256 hash, regenerable) for a public, rate-limited update route reserved for a future desktop client
+- Categories: two-level hierarchy per company with colour and default priority, case- and accent-insensitive unique names among siblings; every new company (and the seed) starts with a preset set. Admins create, rename and deactivate them
 - Tickets: list with status, priority, customer and pagination filters; create, read, update, rate, comment and delete
 
 **Frontend**
@@ -48,7 +49,7 @@ The project is in active development. This README describes only what exists tod
 
 **Known limitations**
 
-- Ticket categories are free text; there are no hierarchical categories yet.
+- Tickets still store their category as free text; linking them to the category API comes with the ticket detail work.
 - Ticket detail, reports, knowledge base, notifications and settings pages do not exist yet; the sidebar only lists the pages that exist.
 - Automated tests cover only a baseline of authentication, roles and tenant isolation.
 
@@ -143,19 +144,19 @@ npm run dev
 
 ### Scripts
 
-| Folder      | Script                 | Description                                                                  |
-| ----------- | ---------------------- | ---------------------------------------------------------------------------- |
-| root        | `npm run format`       | Format the repository with Prettier                                          |
-| root        | `npm run format:check` | Check formatting                                                             |
-| `backend/`  | `npm run dev`          | Start the API with `node --watch`                                            |
-| `backend/`  | `npm start`            | Start the API                                                                |
-| `backend/`  | `npm run lint`         | Lint the backend                                                             |
-| `backend/`  | `npm test`             | Run the API tests (in-memory MongoDB)                                        |
-| `backend/`  | `npm run seed`         | Create the demo company and `super_admin` (idempotent)                       |
-| `frontend/` | `npm run dev`          | Start the Vite dev server                                                    |
-| `frontend/` | `npm run build`        | Production build                                                             |
-| `frontend/` | `npm run lint`         | Lint the frontend                                                            |
-| `frontend/` | `npm run test:e2e`     | Playwright end-to-end and accessibility (Axe) tests against an in-memory API |
+| Folder      | Script                 | Description                                                                   |
+| ----------- | ---------------------- | ----------------------------------------------------------------------------- |
+| root        | `npm run format`       | Format the repository with Prettier                                           |
+| root        | `npm run format:check` | Check formatting                                                              |
+| `backend/`  | `npm run dev`          | Start the API with `node --watch`                                             |
+| `backend/`  | `npm start`            | Start the API                                                                 |
+| `backend/`  | `npm run lint`         | Lint the backend                                                              |
+| `backend/`  | `npm test`             | Run the API tests (in-memory MongoDB)                                         |
+| `backend/`  | `npm run seed`         | Create the demo company, its `super_admin` and preset categories (idempotent) |
+| `frontend/` | `npm run dev`          | Start the Vite dev server                                                     |
+| `frontend/` | `npm run build`        | Production build                                                              |
+| `frontend/` | `npm run lint`         | Lint the frontend                                                             |
+| `frontend/` | `npm run test:e2e`     | Playwright end-to-end and accessibility (Axe) tests against an in-memory API  |
 
 ---
 

@@ -27,6 +27,9 @@ Este documento registra as decisões de segurança, os controles existentes e as
 - `.env` ignorado pelo Git; `backend/.env.example` sem valores reais. As variáveis são validadas no boot (`JWT_SECRET` com pelo menos 32 caracteres, sem placeholders); a mensagem de erro cita só o nome da variável.
 - Usuário do banco com papel `readWrite` restrito ao banco `emberdesk` (sem acesso a outros bancos do cluster).
 - `GET /api/health` faz ping no banco e responde apenas `ok` ou `unavailable`.
+- Busca de chamados: até 8 termos de no máximo 100 caracteres no total, com caracteres especiais escapados antes de virar expressão regular (sem injeção de padrão nem regex catastrófica vinda do usuário); a busca sempre roda dentro do filtro de empresa e de escopo do agente.
+- Numeração de chamados por empresa com contador atômico (`$inc`) e índice único `(company, number)`.
+- Categorias, responsável e ativo informados em um chamado são verificados na empresa do usuário; agente só pode ser responsável por chamados de clientes vinculados a ele.
 - Versões de dependências fixadas (`save-exact`).
 
 ## Histórico de incidentes
@@ -40,7 +43,8 @@ Este documento registra as decisões de segurança, os controles existentes e as
 
 ## Limitações conhecidas
 
-- Testes automatizados ainda cobrem só a base (autenticação, papéis e isolamento simples).
+- Os testes cobrem autenticação, papéis, isolamento entre empresas (chamados, clientes, ativos, usuários e categorias), sessão, validação e fluxo de chamados, mas não substituem um pentest.
+- A busca usa expressão regular sobre um campo desnormalizado; em volumes grandes ela pode ficar lenta e deverá migrar para um índice de texto.
 
 ## Plano de resposta a incidentes (rascunho)
 

@@ -26,6 +26,7 @@ Este documento registra quais dados pessoais o EmberDesk trata, por quê, onde f
 Observações:
 
 - Campos de texto livre (descrição de chamado, comentários, `assignedTo` do ativo) podem conter dados pessoais ou sensíveis digitados pelo usuário. A interface deverá orientar a não incluir senhas nem dados sensíveis.
+- Cada chamado guarda uma cópia normalizada (sem acentos, minúscula) do título, da descrição e dos nomes do cliente, do solicitante e da categoria, usada só na busca (`searchText`, nunca devolvida pela API). Ela é refeita quando esses nomes mudam; a anonimização futura de um titular precisa refazê-la também.
 - O MongoDB Atlas provavelmente hospeda os dados fora do Brasil: avaliar transferência internacional (art. 33). Provedor e região: a definir.
 
 ## Cookies e armazenamento no navegador

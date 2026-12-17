@@ -33,7 +33,7 @@ The project is in active development. This README describes only what exists tod
 - Customers: list, read, create, update, link and unlink agents
 - Assets: list, read, create, update and delete; each asset gets a client token (shown once, stored only as a SHA-256 hash, regenerable) for a public, rate-limited update route reserved for a future desktop client
 - Categories: two-level hierarchy per company with colour and default priority, case- and accent-insensitive unique names among siblings; every new company (and the seed) starts with a preset set. Admins create, rename and deactivate them
-- Tickets: list with status, priority, customer and pagination filters; create, read, update, rate, comment and delete
+- Tickets: sequential number per company (atomic counter), server-side search (every term must match title, description, customer, requester, category or `#number`, ignoring accents and case), filters by status, priority, category (including subcategories), assignee and customer, counts per status, "assume", comments, rating, first-response and resolution timestamps (reopening clears the resolution and its rating)
 
 **Frontend**
 
@@ -43,15 +43,15 @@ The project is in active development. This README describes only what exists tod
 
 - Login page
 - Dashboard with recent tickets
-- Tickets list with status and priority filters, pagination and a "new ticket" modal
+- Tickets list with status tabs and counts, search and filters kept in the URL, category column, and a "new ticket" modal with two-level category, suggested priority and optional asset of the selected customer
+- Ticket detail page: properties, assume, comments and rating
 - Customers list with local search and a "new customer" modal
 - Assets grid with filters and a "new asset" modal
 
 **Known limitations**
 
-- Tickets still store their category as free text; linking them to the category API comes with the ticket detail work.
-- Ticket detail, reports, knowledge base, notifications and settings pages do not exist yet; the sidebar only lists the pages that exist.
-- Automated tests cover only a baseline of authentication, roles and tenant isolation.
+- Reports, knowledge base, notifications and settings pages do not exist yet; the sidebar only lists the pages that exist.
+- Search uses a regular expression over a denormalized field; it is fine for small volumes but should move to a text index as data grows.
 
 ---
 
@@ -167,8 +167,8 @@ npm run dev
 - [x] Customer and asset management (basic)
 - [ ] Input validation, rate limiting, security headers and automated tests
 - [x] Cookie-based session (`HttpOnly`)
-- [ ] Hierarchical ticket categories with default priority
-- [ ] Ticket detail page and server-side search
+- [x] Hierarchical ticket categories with default priority
+- [x] Ticket detail page and server-side search
 - [ ] Dashboard statistics ("resolved today")
 - [ ] Team management, branches and groups
 - [ ] Knowledge base with Markdown editor

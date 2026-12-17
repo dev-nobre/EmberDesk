@@ -35,7 +35,8 @@ Observações:
 | ------------------- | ------ | -------------------------------------------------------------------------- | --------------------------------------------------- | --------- |
 | `emberdesk_session` | Cookie | Sessão autenticada (JWT; `HttpOnly`, `SameSite=Lax`, `Secure` em produção) | Até fechar o navegador, ou 7 dias com "Remember me" | Sim       |
 
-- `localStorage` e `sessionStorage`: nenhum dado. As chaves antigas `emberdesk_token` e `emberdesk_user` são apagadas ao abrir o app.
+- `localStorage`: apenas `emberdesk_language` (`en` ou `pt`), gravada somente quando o usuário escolhe o idioma; não identifica ninguém e serve só para lembrar a preferência pedida (funcionalidade solicitada pelo usuário, sem consentimento adicional). Sem escolha, o idioma vem do navegador e nada é gravado. As chaves antigas `emberdesk_token` e `emberdesk_user` são apagadas ao abrir o app.
+- `sessionStorage`: nenhum dado.
 - Scripts, fontes, CDNs de terceiros e analytics: nenhum.
 - Como só existe o cookie essencial, não há banner de consentimento. O cookie deve constar da Política de Cookies. Qualquer item não essencial futuro exigirá consentimento prévio.
 

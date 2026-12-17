@@ -42,6 +42,7 @@ The project is in active development. This README describes only what exists tod
 
 - Tailwind design tokens and shared UI components (buttons, fields, badges, avatars, accessible modal, pagination, table, toasts)
 - Lazy-loaded routes, error boundary and 404 page
+- Interface in English and Portuguese (Brazil): follows the browser language, with a switcher on the login page, the sidebar and Settings; dates follow the chosen language. API error messages are in Portuguese
 - Keyboard and screen-reader basics: labelled fields, skip link, visible focus, focus-trapped modal, reduced motion
 
 - Login page

@@ -36,6 +36,10 @@ The project is in active development. This README describes only what exists tod
 
 **Frontend**
 
+- Tailwind design tokens and shared UI components (buttons, fields, badges, avatars, accessible modal, pagination, table, toasts)
+- Lazy-loaded routes, error boundary and 404 page
+- Keyboard and screen-reader basics: labelled fields, skip link, visible focus, focus-trapped modal, reduced motion
+
 - Login page
 - Dashboard with recent tickets
 - Tickets list with status and priority filters, pagination and a "new ticket" modal
@@ -45,7 +49,7 @@ The project is in active development. This README describes only what exists tod
 **Known limitations**
 
 - Ticket categories are free text; there are no hierarchical categories yet.
-- Ticket detail, reports, knowledge base, notifications and settings pages do not exist yet (their sidebar links lead back to the dashboard).
+- Ticket detail, reports, knowledge base, notifications and settings pages do not exist yet; the sidebar only lists the pages that exist.
 - Automated tests cover only a baseline of authentication, roles and tenant isolation.
 
 ---
@@ -58,7 +62,7 @@ The project is in active development. This README describes only what exists tod
 | Backend  | Node.js (ESM), Express 4, Mongoose 9, jsonwebtoken, bcryptjs |
 | Database | MongoDB Atlas (free tier)                                    |
 | Icons    | Lucide React                                                 |
-| Tooling  | ESLint, Prettier                                             |
+| Tooling  | ESLint, Prettier, node:test, Playwright, Axe                 |
 
 ---
 
@@ -139,18 +143,19 @@ npm run dev
 
 ### Scripts
 
-| Folder      | Script                 | Description                                            |
-| ----------- | ---------------------- | ------------------------------------------------------ |
-| root        | `npm run format`       | Format the repository with Prettier                    |
-| root        | `npm run format:check` | Check formatting                                       |
-| `backend/`  | `npm run dev`          | Start the API with `node --watch`                      |
-| `backend/`  | `npm start`            | Start the API                                          |
-| `backend/`  | `npm run lint`         | Lint the backend                                       |
-| `backend/`  | `npm test`             | Run the API tests (in-memory MongoDB)                  |
-| `backend/`  | `npm run seed`         | Create the demo company and `super_admin` (idempotent) |
-| `frontend/` | `npm run dev`          | Start the Vite dev server                              |
-| `frontend/` | `npm run build`        | Production build                                       |
-| `frontend/` | `npm run lint`         | Lint the frontend                                      |
+| Folder      | Script                 | Description                                                                  |
+| ----------- | ---------------------- | ---------------------------------------------------------------------------- |
+| root        | `npm run format`       | Format the repository with Prettier                                          |
+| root        | `npm run format:check` | Check formatting                                                             |
+| `backend/`  | `npm run dev`          | Start the API with `node --watch`                                            |
+| `backend/`  | `npm start`            | Start the API                                                                |
+| `backend/`  | `npm run lint`         | Lint the backend                                                             |
+| `backend/`  | `npm test`             | Run the API tests (in-memory MongoDB)                                        |
+| `backend/`  | `npm run seed`         | Create the demo company and `super_admin` (idempotent)                       |
+| `frontend/` | `npm run dev`          | Start the Vite dev server                                                    |
+| `frontend/` | `npm run build`        | Production build                                                             |
+| `frontend/` | `npm run lint`         | Lint the frontend                                                            |
+| `frontend/` | `npm run test:e2e`     | Playwright end-to-end and accessibility (Axe) tests against an in-memory API |
 
 ---
 

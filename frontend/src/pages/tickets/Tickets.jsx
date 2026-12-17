@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Plus } from "lucide-react";
 import Topbar from "../../components/layout/Topbar";
 import Button from "../../components/ui/Button";
@@ -13,29 +13,35 @@ import {
   StatusBadge,
   PriorityBadge,
 } from "../../components/tickets/TicketBadges";
+import CategoryTag from "../../components/tickets/CategoryTag";
+import StatusTabs from "../../components/tickets/StatusTabs";
+import TicketSearch from "../../components/tickets/TicketSearch";
 import NewTicketModal from "../../components/tickets/NewTicketModal";
-import {
-  TICKET_PRIORITY,
-  TICKET_STATUS,
-  toOptions,
-} from "../../constants/tickets";
+import { TICKET_PRIORITY, toOptions } from "../../constants/tickets";
+import { useCategories } from "../../hooks/useCategories";
+import { categoryOptions } from "../../utils/categories";
 import { formatDateTime } from "../../utils/formatDate";
 import api from "../../services/api";
 
 const LIMIT = 10;
+const FILTERS = ["status", "priority", "category", "assignedTo", "q"];
 const columns = [
-  "ID",
+  "#",
   "Title",
+  "Category",
   "Requester",
   "Status",
   "Priority",
   "Assigned To",
   "Date",
 ];
+const assigneeOptions = [
+  { value: "me", label: "Assigned to me" },
+  { value: "none", label: "Unassigned" },
+];
 
 export default function Tickets() {
-  const [page, setPage] = useState(1);
-  const [filters, setFilters] = useState({ status: "", priority: "" });
+  const [searchParams, setSearchParams] = useSearchParams();
   const [showModal, setShowModal] = useState(false);
   const [reloadCount, setReloadCount] = useState(0);
   const [result, setResult] = useState({
@@ -43,15 +49,23 @@ export default function Tickets() {
     tickets: [],
     total: 0,
     pages: 1,
+    counts: null,
   });
+  const categories = useCategories();
   const navigate = useNavigate();
 
+  const filters = Object.fromEntries(
+    FILTERS.map((name) => [name, searchParams.get(name) ?? ""]),
+  );
+  const page = Number(searchParams.get("page")) || 1;
+
   const params = new URLSearchParams({ page, limit: LIMIT });
-  if (filters.status) params.append("status", filters.status);
-  if (filters.priority) params.append("priority", filters.priority);
+  for (const name of FILTERS) {
+    if (filters[name]) params.append(name, filters[name]);
+  }
   const requestKey = `${params}#${reloadCount}`;
   const loading = result.key !== requestKey;
-  const { tickets, total, pages } = result;
+  const { tickets, total, pages, counts } = result;
 
   useEffect(() => {
     let cancelled = false;
@@ -60,12 +74,7 @@ export default function Tickets() {
       .get(`/tickets?${query}`)
       .then(({ data }) => {
         if (cancelled) return;
-        setResult({
-          key: requestKey,
-          tickets: data.tickets,
-          total: data.total,
-          pages: data.pages,
-        });
+        setResult({ key: requestKey, ...data });
       })
       .catch(() => {
         if (!cancelled)
@@ -76,24 +85,31 @@ export default function Tickets() {
     };
   }, [requestKey]);
 
-  const changeFilter = (field) => (event) => {
-    setFilters((current) => ({ ...current, [field]: event.target.value }));
-    setPage(1);
-  };
+  const setParams = (changes) =>
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      for (const [name, value] of Object.entries(changes)) {
+        if (value) next.set(name, value);
+        else next.delete(name);
+      }
+      if (!("page" in changes)) next.delete("page");
+      return next;
+    });
+
+  const changeFilter = (name) => (event) =>
+    setParams({ [name]: event.target.value });
 
   return (
     <div className="flex h-screen flex-col">
       <Topbar title="Tickets" subtitle="View and manage all support tickets." />
 
       <main className="flex flex-1 flex-col gap-5 overflow-y-auto p-7">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex gap-2.5">
-            <Select
-              aria-label="Filter by status"
-              value={filters.status}
-              onChange={changeFilter("status")}
-              placeholder="All Statuses"
-              options={toOptions(TICKET_STATUS)}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2.5">
+            <TicketSearch
+              key={filters.q}
+              query={filters.q}
+              onSearch={(q) => setParams({ q })}
             />
             <Select
               aria-label="Filter by priority"
@@ -102,12 +118,32 @@ export default function Tickets() {
               placeholder="All Priorities"
               options={toOptions(TICKET_PRIORITY)}
             />
+            <Select
+              aria-label="Filter by category"
+              value={filters.category}
+              onChange={changeFilter("category")}
+              placeholder="All Categories"
+              options={categoryOptions(categories)}
+            />
+            <Select
+              aria-label="Filter by assignee"
+              value={filters.assignedTo}
+              onChange={changeFilter("assignedTo")}
+              placeholder="Anyone"
+              options={assigneeOptions}
+            />
           </div>
           <Button onClick={() => setShowModal(true)}>
             <Plus size={16} aria-hidden="true" />
             New Ticket
           </Button>
         </div>
+
+        <StatusTabs
+          value={filters.status}
+          counts={counts}
+          onChange={(status) => setParams({ status })}
+        />
 
         <Table
           caption="Tickets"
@@ -119,7 +155,7 @@ export default function Tickets() {
               total={total}
               limit={LIMIT}
               noun="tickets"
-              onChange={setPage}
+              onChange={(next) => setParams({ page: String(next) })}
             />
           }
         >
@@ -139,7 +175,7 @@ export default function Tickets() {
                 className="cursor-pointer transition-colors hover:bg-white/[0.03]"
               >
                 <td className="px-5 py-3.5 font-mono text-[13px] text-muted">
-                  #{ticket._id.slice(-4).toUpperCase()}
+                  #{ticket.number}
                 </td>
                 <td className="max-w-60 px-5 py-3.5">
                   <Link
@@ -149,6 +185,9 @@ export default function Tickets() {
                   >
                     {ticket.title}
                   </Link>
+                </td>
+                <td className="px-5 py-3.5">
+                  <CategoryTag category={ticket.category} />
                 </td>
                 <td className="px-5 py-3.5">
                   <div className="flex items-center gap-2">

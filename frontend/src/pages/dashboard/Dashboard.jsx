@@ -285,7 +285,7 @@ export default function Dashboard() {
                         fontFamily: "monospace",
                       }}
                     >
-                      #{ticket._id.slice(-4).toUpperCase()}
+                      #{ticket.number}
                     </td>
                     <td
                       style={{

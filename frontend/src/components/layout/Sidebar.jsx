@@ -1,12 +1,21 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Ticket, Users, Monitor, LogOut } from "lucide-react";
+import {
+  LayoutDashboard,
+  Ticket,
+  Users,
+  Monitor,
+  UserCog,
+  LogOut,
+} from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
+import { isAdminRole } from "../../constants/roles";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { to: "/tickets", icon: Ticket, label: "Tickets" },
   { to: "/customers", icon: Users, label: "Customers" },
   { to: "/assets", icon: Monitor, label: "Assets" },
+  { to: "/team", icon: UserCog, label: "Team", adminOnly: true },
 ];
 
 const linkClass = ({ isActive }) =>
@@ -17,7 +26,10 @@ const linkClass = ({ isActive }) =>
   }`;
 
 export default function Sidebar() {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
+  const visibleItems = navItems.filter(
+    (item) => !item.adminOnly || isAdminRole(user?.role),
+  );
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -33,7 +45,7 @@ export default function Sidebar() {
       </div>
 
       <nav aria-label="Main" className="flex flex-1 flex-col gap-0.5 px-3 py-2">
-        {navItems.map(({ to, icon: Icon, label }) => (
+        {visibleItems.map(({ to, icon: Icon, label }) => (
           <NavLink key={to} to={to} className={linkClass}>
             <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
             <span>{label}</span>

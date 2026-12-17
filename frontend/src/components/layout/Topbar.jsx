@@ -1,11 +1,6 @@
 import { useAuth } from "../../hooks/useAuth";
 import Avatar from "../ui/Avatar";
-
-const roleLabels = {
-  super_admin: "Super admin",
-  admin: "Admin",
-  agent: "Agent",
-};
+import { ROLE_LABELS } from "../../constants/roles";
 
 export default function Topbar({ title, subtitle }) {
   const { user } = useAuth();
@@ -24,7 +19,7 @@ export default function Topbar({ title, subtitle }) {
             {user?.name}
           </p>
           <p className="mt-0.5 text-[11px] text-muted">
-            {roleLabels[user?.role]}
+            {ROLE_LABELS[user?.role]}
           </p>
         </div>
       </div>

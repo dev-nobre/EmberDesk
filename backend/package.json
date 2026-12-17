@@ -7,7 +7,8 @@
     "start": "node server.js",
     "lint": "eslint .",
     "test": "node --test --import ./test/setup.js \"test/**/*.test.js\"",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "e2e:server": "node scripts/e2e-server.js"
   },
   "dependencies": {
     "bcryptjs": "3.0.3",

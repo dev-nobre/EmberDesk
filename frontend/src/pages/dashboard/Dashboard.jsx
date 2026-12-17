@@ -3,73 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { Ticket, CheckCircle, Clock, AlertCircle } from "lucide-react";
 import Topbar from "../../components/layout/Topbar";
 import api from "../../services/api";
-
-const statusConfig = {
-  open: {
-    label: "Open",
-    color: "#ef4444",
-    bg: "rgba(239,68,68,0.1)",
-    border: "rgba(239,68,68,0.2)",
-  },
-  in_progress: {
-    label: "In Progress",
-    color: "#eab308",
-    bg: "rgba(234,179,8,0.1)",
-    border: "rgba(234,179,8,0.2)",
-  },
-  resolved: {
-    label: "Resolved",
-    color: "#22c55e",
-    bg: "rgba(34,197,94,0.1)",
-    border: "rgba(34,197,94,0.2)",
-  },
-};
-
-const priorityConfig = {
-  low: {
-    label: "Low",
-    color: "#94a3b8",
-    bg: "rgba(148,163,184,0.1)",
-    border: "rgba(148,163,184,0.2)",
-  },
-  medium: {
-    label: "Medium",
-    color: "#eab308",
-    bg: "rgba(234,179,8,0.1)",
-    border: "rgba(234,179,8,0.2)",
-  },
-  high: {
-    label: "High",
-    color: "#ef4444",
-    bg: "rgba(239,68,68,0.1)",
-    border: "rgba(239,68,68,0.2)",
-  },
-  critical: {
-    label: "Critical",
-    color: "#ef4444",
-    bg: "rgba(239,68,68,0.15)",
-    border: "rgba(239,68,68,0.3)",
-  },
-};
-
-function Badge({ config }) {
-  return (
-    <span
-      style={{
-        padding: "3px 10px",
-        borderRadius: "20px",
-        fontSize: "12px",
-        fontWeight: "500",
-        color: config.color,
-        backgroundColor: config.bg,
-        border: `1px solid ${config.border}`,
-        whiteSpace: "nowrap",
-      }}
-    >
-      {config.label}
-    </span>
-  );
-}
+import Avatar from "../../components/ui/Avatar";
+import {
+  StatusBadge,
+  PriorityBadge,
+} from "../../components/tickets/TicketBadges";
 
 function StatCard({ icon: Icon, label, value, color, sub }) {
   return (
@@ -176,14 +114,6 @@ export default function Dashboard() {
     if (diff < 1440) return `${Math.floor(diff / 60)}h ago`;
     return `${Math.floor(diff / 1440)}d ago`;
   };
-
-  const getInitials = (name) =>
-    name
-      ?.split(" ")
-      .map((n) => n[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "?";
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
@@ -377,10 +307,10 @@ export default function Dashboard() {
                       </div>
                     </td>
                     <td style={{ padding: "14px 24px" }}>
-                      <Badge config={statusConfig[ticket.status]} />
+                      <StatusBadge status={ticket.status} />
                     </td>
                     <td style={{ padding: "14px 24px" }}>
-                      <Badge config={priorityConfig[ticket.priority]} />
+                      <PriorityBadge priority={ticket.priority} />
                     </td>
                     <td style={{ padding: "14px 24px" }}>
                       {ticket.assignedTo ? (
@@ -391,23 +321,7 @@ export default function Dashboard() {
                             gap: "8px",
                           }}
                         >
-                          <div
-                            style={{
-                              width: "26px",
-                              height: "26px",
-                              borderRadius: "50%",
-                              backgroundColor: "var(--color-orange-primary)",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              fontSize: "10px",
-                              fontWeight: "700",
-                              color: "#fff",
-                              flexShrink: 0,
-                            }}
-                          >
-                            {getInitials(ticket.assignedTo.name)}
-                          </div>
+                          <Avatar name={ticket.assignedTo.name} tone="brand" />
                           <span
                             style={{
                               fontSize: "13px",

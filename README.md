@@ -30,7 +30,7 @@ The project is in active development. This README describes only what exists tod
 - Company registration with a `super_admin` account (enabled only when `ALLOW_COMPANY_REGISTRATION=true`), login, `GET /me` logout and password change. The session is a JWT in an `HttpOnly`, `SameSite=Lax` cookie (persistent for 7 days with "remember me", otherwise a browser-session cookie); unsafe requests require the `X-Requested-With: EmberDesk` header and an allowed `Origin`. Changing the password or deactivating a user revokes existing sessions
 - Roles `super_admin`, `admin` and `agent`, with route-level restrictions
 - Multi-tenant isolation by a `company` field on every document
-- Users: list, create, update and deactivate (super_admin manages admins and agents, admin manages agents, nobody deactivates themselves)
+- Users: list, create, update and deactivate (super_admin manages admins and agents, admin manages agents, nobody deactivates themselves); an agent's linked customers can be replaced in a single update, only with customers of the same company
 - Customers: list, read, create, update, link and unlink agents
 - Assets: list, read, create, update and delete; each asset gets a client token (shown once, stored only as a SHA-256 hash, regenerable) for a public, rate-limited update route reserved for a future desktop client
 - Categories: two-level hierarchy per company with colour and default priority, case- and accent-insensitive unique names among siblings; every new company (and the seed) starts with a preset set. Admins create, rename and deactivate them
@@ -47,6 +47,7 @@ The project is in active development. This README describes only what exists tod
 - Dashboard with clickable statistic cards (open, in progress, resolved today, unassigned, assigned to me, critical, average first response) and recent tickets
 - Tickets list with status tabs and counts, search and filters kept in the URL, category column, and a "new ticket" modal with two-level category, suggested priority and optional asset of the selected customer
 - Ticket detail page: properties, assume, comments and rating
+- Team page (admins only): members, roles, status and the customers each agent handles
 - Customers list with local search and a "new customer" modal
 - Assets grid with filters and a "new asset" modal
 

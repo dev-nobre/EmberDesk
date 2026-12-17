@@ -11,8 +11,7 @@ import Select from "../ui/Select";
 import Button from "../ui/Button";
 import Avatar from "../ui/Avatar";
 import CategoryPicker from "./CategoryPicker";
-
-const isAdminRole = (role) => ["super_admin", "admin"].includes(role);
+import { isAdminRole } from "../../constants/roles";
 
 // Admins pick any eligible person; agents can only take the ticket themselves.
 function useAssignees(customerId, enabled) {

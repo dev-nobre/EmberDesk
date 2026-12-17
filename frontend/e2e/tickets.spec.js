@@ -59,6 +59,7 @@ test("tab stays inside the modal", async ({ page }) => {
 
 test("skip link and 404 page", async ({ page }) => {
   await signIn(page);
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();

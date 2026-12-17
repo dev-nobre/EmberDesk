@@ -1,7 +1,13 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { startDatabase, clearDatabase, stopDatabase } from "./helpers/db.js";
-import { api, registerCompany, createUser, auth } from "./helpers/factory.js";
+import {
+  api,
+  registerCompany,
+  createUser,
+  createCustomer,
+  auth,
+} from "./helpers/factory.js";
 
 before(startDatabase);
 beforeEach(clearDatabase);
@@ -87,4 +93,35 @@ test("user listing never exposes password hashes", async () => {
   const res = await api().get("/api/users").set(auth(owner.token));
   assert.equal(res.status, 200);
   assert.ok(res.body.every((user) => user.password === undefined));
+});
+
+test("an agent's customers are replaced in one update, only with own customers", async () => {
+  const owner = await registerCompany("Alpha");
+  const beta = await registerCompany("Beta");
+  const agent = await createUser(owner.token, {
+    role: "agent",
+    email: "agent@alpha.test",
+  });
+  const first = await createCustomer(owner.token, "First");
+  const second = await createCustomer(owner.token, "Second");
+  const foreign = await createCustomer(beta.token, "Foreign");
+
+  const update = (customers) =>
+    api()
+      .patch(`/api/users/${agent.user._id}`)
+      .set(auth(owner.token))
+      .send({ customers });
+
+  const linked = await update([first._id, second._id, first._id]);
+  assert.equal(linked.status, 200);
+  assert.deepEqual(linked.body.customers, [first._id, second._id]);
+
+  const refused = await update([first._id, foreign._id]);
+  assert.equal(refused.status, 400);
+
+  const list = await api().get("/api/customers").set(auth(agent.token));
+  assert.equal(list.body.length, 2);
+
+  const cleared = await update([]);
+  assert.deepEqual(cleared.body.customers, []);
 });

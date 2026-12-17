@@ -1,4 +1,4 @@
-import { z, idParams, requiredText, password } from "./common.js";
+import { z, idParams, objectId, requiredText, password } from "./common.js";
 
 const role = z.enum(["admin", "agent"]);
 
@@ -20,6 +20,7 @@ export const updateUserSchema = {
       name: requiredText(100).optional(),
       role: role.optional(),
       active: z.boolean().optional(),
+      customers: z.array(objectId).max(500).optional(),
     })
     .strict(),
 };

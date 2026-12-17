@@ -6,8 +6,13 @@ import Input from "../ui/Input";
 import Button from "../ui/Button";
 import FormError from "../ui/FormError";
 
-export default function NewCustomerModal({ onClose, onCreated }) {
-  const [form, setForm] = useState({ name: "", email: "", phone: "" });
+export default function CustomerFormModal({ customer, onClose, onSaved }) {
+  const editing = Boolean(customer);
+  const [form, setForm] = useState({
+    name: customer?.name ?? "",
+    email: customer?.email ?? "",
+    phone: customer?.phone ?? "",
+  });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const showToast = useToast();
@@ -20,18 +25,20 @@ export default function NewCustomerModal({ onClose, onCreated }) {
     setSaving(true);
     setError("");
     try {
-      await api.post("/customers", form);
-      showToast("Customer created");
-      onCreated();
+      const { data } = editing
+        ? await api.patch(`/customers/${customer._id}`, form)
+        : await api.post("/customers", form);
+      showToast(editing ? "Customer updated" : "Customer created");
+      onSaved(data);
     } catch {
-      setError("Error creating customer");
+      setError(editing ? "Error updating customer" : "Error creating customer");
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Modal title="New Customer" onClose={onClose}>
+    <Modal title={editing ? "Edit Customer" : "New Customer"} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-6">
         <FormError>{error}</FormError>
         <Input
@@ -65,7 +72,7 @@ export default function NewCustomerModal({ onClose, onCreated }) {
             Cancel
           </Button>
           <Button type="submit" disabled={saving}>
-            {saving ? "Creating..." : "Create Customer"}
+            {saving ? "Saving..." : editing ? "Save" : "Create Customer"}
           </Button>
         </div>
       </form>

@@ -19,12 +19,20 @@ import TicketSearch from "../../components/tickets/TicketSearch";
 import NewTicketModal from "../../components/tickets/NewTicketModal";
 import { TICKET_PRIORITY, toOptions } from "../../constants/tickets";
 import { useCategories } from "../../hooks/useCategories";
+import { useCustomers } from "../../hooks/useCustomers";
 import { categoryOptions } from "../../utils/categories";
 import { formatDateTime } from "../../utils/formatDate";
 import api from "../../services/api";
 
 const LIMIT = 10;
-const FILTERS = ["status", "priority", "category", "assignedTo", "q"];
+const FILTERS = [
+  "status",
+  "priority",
+  "category",
+  "assignedTo",
+  "customer",
+  "q",
+];
 const columns = [
   "#",
   "Title",
@@ -52,6 +60,7 @@ export default function Tickets() {
     counts: null,
   });
   const categories = useCategories();
+  const customers = useCustomers();
   const navigate = useNavigate();
 
   const filters = Object.fromEntries(
@@ -124,6 +133,16 @@ export default function Tickets() {
               onChange={changeFilter("category")}
               placeholder="All Categories"
               options={categoryOptions(categories)}
+            />
+            <Select
+              aria-label="Filter by customer"
+              value={filters.customer}
+              onChange={changeFilter("customer")}
+              placeholder="All Customers"
+              options={customers.map((customer) => ({
+                value: customer._id,
+                label: customer.name,
+              }))}
             />
             <Select
               aria-label="Filter by assignee"

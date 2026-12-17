@@ -33,3 +33,12 @@ export const startOfDay = (now, timeZone) => {
   const utcMidnight = Date.UTC(parts.year, parts.month - 1, parts.day);
   return new Date(utcMidnight - offsetMs(new Date(utcMidnight), timeZone));
 };
+
+export const isValidTimeZone = (timeZone) => {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+};

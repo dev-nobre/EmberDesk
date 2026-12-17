@@ -25,7 +25,12 @@ const profile = (user, company) => ({
   name: user.name,
   email: user.email,
   role: user.role,
-  company: { _id: company._id, name: company.name, slug: company.slug },
+  company: {
+    _id: company._id,
+    name: company.name,
+    slug: company.slug,
+    timezone: company.timezone,
+  },
 });
 
 export const registerCompany = async (req, res) => {
@@ -79,7 +84,7 @@ export const login = async (req, res) => {
 
     const user = await User.findOne({ email, active: true }).populate(
       "company",
-      "name slug active",
+      "name slug active timezone",
     );
 
     const isMatch = user

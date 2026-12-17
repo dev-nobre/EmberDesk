@@ -31,7 +31,7 @@ The project is in active development. This README describes only what exists tod
 - Roles `super_admin`, `admin` and `agent`, with route-level restrictions
 - Multi-tenant isolation by a `company` field on every document
 - Users: list, create, update and deactivate (super_admin manages admins and agents, admin manages agents, nobody deactivates themselves); an agent's linked customers can be replaced in a single update, only with customers of the same company
-- Customers: list, read, create, update, link and unlink agents
+- Customers: list (with the number of unresolved tickets), read (admins also see the linked agents), create, update, deactivate, link and unlink agents
 - Assets: list, read, create, update and delete; each asset gets a client token (shown once, stored only as a SHA-256 hash, regenerable) for a public, rate-limited update route reserved for a future desktop client
 - Categories: two-level hierarchy per company with colour and default priority, case- and accent-insensitive unique names among siblings; every new company (and the seed) starts with a preset set. Admins create, rename and deactivate them
 - Ticket statistics (`GET /api/tickets/stats`) within the user's scope; "resolved today" uses the company's time zone (default `America/Sao_Paulo`)
@@ -48,7 +48,7 @@ The project is in active development. This README describes only what exists tod
 - Tickets list with status tabs and counts, search and filters kept in the URL, category column, and a "new ticket" modal with two-level category, suggested priority and optional asset of the selected customer
 - Ticket detail page: properties, assume, comments and rating
 - Team page (admins only): members, roles, status and the customers each agent handles
-- Customers list with local search and a "new customer" modal
+- Customers list with accent-insensitive search and a "new customer" modal; customer page with tickets, assets, linked agents, edit and deactivate
 - Assets grid with filters and a "new asset" modal
 
 **Known limitations**

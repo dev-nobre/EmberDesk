@@ -15,6 +15,7 @@ const Customers = lazy(() => import("./pages/customers/Customers"));
 const CustomerDetail = lazy(() => import("./pages/customers/CustomerDetail"));
 const Assets = lazy(() => import("./pages/assets/Assets"));
 const Team = lazy(() => import("./pages/team/Team"));
+const Settings = lazy(() => import("./pages/settings/Settings"));
 const NotFound = lazy(() => import("./pages/errors/NotFound"));
 
 export default function App() {
@@ -42,6 +43,7 @@ export default function App() {
                   <Route path="customers/:id" element={<CustomerDetail />} />
                   <Route path="assets" element={<Assets />} />
                   <Route path="team" element={<Team />} />
+                  <Route path="settings" element={<Settings />} />
                   <Route path="*" element={<NotFound />} />
                 </Route>
               </Routes>
